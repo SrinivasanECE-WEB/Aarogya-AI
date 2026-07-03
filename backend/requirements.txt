@@ -12,3 +12,4 @@ pydantic
 passlib[bcrypt]
 python-jose[cryptography]
 bcrypt
+PyJWT
