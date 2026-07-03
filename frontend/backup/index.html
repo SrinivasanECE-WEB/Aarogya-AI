@@ -1,0 +1,150 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aarogya AI</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="main-container">
+
+        <!-- HERO SECTION -->
+
+        <div class="hero">
+
+            <h1>💖 Aarogya AI</h1>
+
+            <p class="tagline">
+                Your Health, Our Priority ✨
+            </p>
+
+            <p class="subtitle">
+                AI Powered Healthcare Assistant
+            </p>
+
+        </div>
+
+        <!-- TOP DASHBOARD -->
+
+        <div class="dashboard">
+
+            <!-- LEFT PANEL -->
+
+            <div class="left-panel">
+
+                <div class="upload-card">
+
+                    <h2>📤 Upload Medical Report</h2>
+
+                    <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+
+    <input
+        type="file"
+        id="fileInput"
+        hidden
+    >
+
+    <div class="upload-icon">
+        ☁
+    </div>
+
+    <h3>Drop your medical report here</h3>
+
+    <p>or click to browse</p>
+
+    <span id="selectedFile">
+        PDF • JPG • PNG
+    </span>
+
+</div>
+
+                    <button onclick="uploadFile()">
+                        Analyze Report
+                    </button>
+
+                </div>
+
+                <div class="score-card">
+
+                    <h2>📊 Health Score</h2>
+
+                    <h1 id="healthScore">--</h1>
+
+                    <p>Generated after report analysis</p>
+
+                </div>
+
+            </div>
+
+            <!-- RIGHT PANEL -->
+
+            <div class="right-panel">
+
+                <div class="language-card">
+
+                    <h2>🌐 Language</h2>
+
+                    <select id="language">
+                        <option>English</option>
+                        <option>தமிழ்</option>
+                        <option>Hindi</option>
+                        <option>Telugu</option>
+                        <option>Malayalam</option>
+                    </select>
+
+                </div>
+
+                <div class="action-card">
+
+                    <button id="downloadBtn">
+                        📄 Download Report
+                    </button>
+
+                    <button id="saveBtn">
+                        💾 Save Report
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- RESULT SECTION -->
+
+        <div id="result"></div>
+
+        <!-- AI CHAT SECTION -->
+
+        <div class="chat-container">
+
+            <h2>🤖 Aarogya AI Chat</h2>
+
+            <div id="chatBox"></div>
+
+            <input
+                type="text"
+                id="chatInput"
+                placeholder="Ask about your report..."
+            >
+
+            <button id="chatBtn">
+                Send
+            </button>
+
+        </div>
+
+    </div>
+
+    <script src="script.js"></script>
+
+</body>
+
+</html>
+

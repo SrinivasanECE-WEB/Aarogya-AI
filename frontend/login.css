@@ -1,0 +1,466 @@
+/* ================================
+   Aarogya AI Login Page
+================================ */
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+
+    min-height:100vh;
+    background:#f6f7fc;
+    overflow:hidden;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    position:relative;
+
+}
+
+/* Background */
+
+.backgroundBlur{
+
+    position:absolute;
+    border-radius:50%;
+    filter:blur(120px);
+    opacity:.35;
+    z-index:-1;
+
+}
+
+.blur1{
+
+    width:350px;
+    height:350px;
+    background:#ff1493;
+    top:-100px;
+    left:-100px;
+
+}
+
+.blur2{
+
+    width:400px;
+    height:400px;
+    background:#7c3aed;
+    right:-120px;
+    bottom:-120px;
+
+}
+
+/* Container */
+
+.loginContainer{
+
+    width:1150px;
+    max-width:95%;
+    min-height:700px;
+
+    height:auto;
+    background:rgba(255,255,255,.75);
+
+    backdrop-filter:blur(18px);
+
+    border-radius:35px;
+
+    display:grid;
+
+    grid-template-columns:1.2fr 1fr;
+
+    overflow:hidden;
+
+    box-shadow:0 30px 80px rgba(0,0,0,.08);
+
+}
+
+/* Left Panel */
+
+.leftPanel{
+
+    background:linear-gradient(135deg,#FFF3F8,#FFE5F1);
+
+    color:white;
+
+    padding:70px;
+
+    display:flex;
+
+    flex-direction:column;
+
+    justify-content:center;
+
+}
+
+.logo{
+
+    color:#2b2b2b;
+
+    letter-spacing:1px;
+
+}
+
+.logo span{
+
+    color:#2b2b2b;
+
+    margin-left:8px;
+
+}
+
+.leftPanel h1{
+
+      color:#FF1493;
+
+}
+
+.leftPanel p{
+
+    color:#555;
+
+}
+
+.features{
+
+    list-style:none;
+
+    margin-top:55px;
+
+}
+
+.features li{
+
+    display:flex;
+    align-items:center;
+    gap:12px;
+
+    color:#444;
+
+    font-size:18px;
+
+    font-weight:500;
+
+    margin-bottom:18px;
+
+}
+
+.features svg{
+
+    width:22px;
+    height:22px;
+
+    color:#FF1493;
+
+}
+
+/* Right Panel */
+
+.rightPanel{
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    padding:45px;
+
+}
+
+/* Card */
+
+.loginCard{
+
+    width:100%;
+
+    max-width:430px;
+
+}
+
+.loginCard h2{
+
+    font-size:38px;
+
+    font-weight:700;
+
+    color:#222;
+
+}
+
+.subtitle{
+
+    color:#777;
+
+    margin:10px 0 35px;
+
+}
+
+/* Inputs */
+
+.inputGroup{
+
+    margin-bottom:24px;
+
+}
+
+.inputGroup label{
+
+    display:block;
+
+    margin-bottom:10px;
+
+    font-weight:600;
+
+    color:#444;
+
+}
+
+.inputBox{
+
+    display:flex;
+
+    align-items:center;
+
+    background:#f5f6fa;
+
+    border-radius:16px;
+
+    padding:0 18px;
+
+    border:2px solid transparent;
+
+    transition:.3s;
+
+}
+
+.inputBox:focus-within{
+
+    border-color:#ff1493;
+
+}
+
+.inputBox svg{
+
+    width:20px;
+
+    height:20px;
+
+    color:#999;
+
+}
+
+.inputBox input{
+
+    flex:1;
+
+    border:none;
+
+    outline:none;
+
+    background:transparent;
+
+    padding:17px;
+
+    font-size:15px;
+
+}
+
+.togglePassword{
+
+    border:none;
+
+    background:none;
+
+    cursor:pointer;
+
+    display:flex;
+
+    align-items:center;
+
+}
+
+/* Options */
+
+.loginOptions{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    margin-bottom:28px;
+
+    font-size:14px;
+
+}
+
+.remember{
+
+    display:flex;
+
+    gap:8px;
+
+    align-items:center;
+
+    color:#555;
+
+}
+
+.loginOptions a{
+
+    color:#ff1493;
+
+    text-decoration:none;
+
+    font-weight:600;
+
+}
+
+/* Buttons */
+
+.loginBtn{
+
+    width:100%;
+
+    padding:16px;
+
+    border:none;
+
+    border-radius:16px;
+
+    background:#ff1493;
+
+    color:white;
+
+    font-size:17px;
+
+    font-weight:600;
+
+    cursor:pointer;
+
+    transition:.3s;
+
+}
+
+.loginBtn:hover{
+
+    transform:translateY(-3px);
+
+    box-shadow:0 15px 30px rgba(255,20,147,.3);
+
+}
+
+
+/* Footer */
+
+.signupText{
+
+    text-align:center;
+
+    margin-top:30px;
+
+    color:#555;
+
+}
+
+.signupText a{
+
+    color:#ff1493;
+
+    font-weight:700;
+
+    text-decoration:none;
+
+}
+
+.backHome{
+
+    display:block;
+
+    text-align:center;
+
+    margin-top:22px;
+
+    color:#777;
+
+    text-decoration:none;
+
+}
+
+/* Responsive */
+
+@media(max-width:950px){
+
+.loginContainer{
+
+grid-template-columns:1fr;
+
+height:auto;
+
+}
+
+.leftPanel{
+
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+
+    padding:60px;
+
+}
+.welcomeTitle{
+    margin-top:15px;
+}
+
+.rightPanel{
+
+padding:40px 25px;
+
+}
+
+body{
+
+padding:20px;
+
+overflow:auto;
+
+}
+
+}
+.welcomeTitle{
+
+    font-size:46px;
+    font-weight:800;
+    color:#FF1493;      /* Dark Pink */
+    line-height:1.2;
+    margin-bottom:28px;
+    white-space:nowrap;
+    letter-spacing:-0.5px;
+
+}
+
+.welcomeTitle span{
+
+    color:#ff1493;
+
+}
+.welcomeText{
+
+    color:black;
+
+    font-size:17px;
+
+    line-height:1.8;
+
+    font-weight:500;
+
+    max-width:430px;
+
+    margin-bottom:45px;
+
+}

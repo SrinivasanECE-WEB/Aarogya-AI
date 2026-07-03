@@ -1,0 +1,1565 @@
+/* ==========================
+   DASHBOARD V2 - PART 1
+   Layout + Sidebar + Header
+========================== */
+
+:root{
+    --bg:#f4f5fb;
+    --surface:rgba(255,255,255,.92);
+    --surface-strong:#ffffff;
+    --surface-soft:#fff8fc;
+    --surface-muted:#f6f6f8;
+    --text:#222222;
+    --text-muted:#777777;
+    --border:rgba(255,20,147,.08);
+    --shadow:0 16px 42px rgba(255,20,147,.07);
+    --chat-bg:#fff5fb;
+    --summary-bg:#fff8fc;
+    --sidebar-bg:#ffffff;
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+    background:var(--bg);
+    color:var(--text);
+    overflow-x:hidden;
+    transition:background .25s ease, color .25s ease;
+}
+
+body.dark-mode{
+    --bg:#0f1424;
+    --surface:rgba(16,22,38,.94);
+    --surface-strong:#181d2f;
+    --surface-soft:#1b2031;
+    --surface-muted:#171b2e;
+    --text:#f3f4f8;
+    --text-muted:#b4b8c7;
+    --border:rgba(255,20,147,.2);
+    --shadow:0 16px 42px rgba(0,0,0,.28);
+    --chat-bg:#1b2031;
+    --summary-bg:#1b2031;
+    --sidebar-bg:#171b2e;
+}
+
+#uploadProgressCard{
+    display:none;
+    position:relative;
+    overflow:hidden;
+    background:linear-gradient(135deg,rgba(255,255,255,.98),rgba(255,248,252,.98));
+    border:1px solid rgba(255,20,147,.12);
+    border-radius:24px;
+    padding:20px 24px;
+    margin-bottom:18px;
+    box-shadow:0 18px 40px rgba(255,20,147,.09);
+    animation:fadeUp .35s ease both;
+    opacity:0;
+    transform:translateY(-6px);
+    transition:opacity .3s ease, transform .3s ease, box-shadow .3s ease;
+}
+
+#uploadProgressCard.visible{
+    display:block;
+    opacity:1;
+    transform:translateY(0);
+}
+
+.uploadProgressGlow{
+    position:absolute;
+    inset:-40% auto auto -10%;
+    width:220px;
+    height:220px;
+    background:radial-gradient(circle,rgba(255,20,147,.12),transparent 70%);
+    pointer-events:none;
+}
+
+.uploadProgressHeader{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-bottom:10px;
+    position:relative;
+    z-index:1;
+}
+
+.uploadProgressHeading{
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+}
+
+.uploadProgressTitleRow{
+    display:flex;
+    align-items:center;
+    gap:8px;
+}
+
+.uploadProgressTitleRow h3{
+    margin:0;
+    font-size:18px;
+    color:#222;
+}
+
+.uploadProgressBadge{
+    padding:4px 8px;
+    border-radius:999px;
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:.04em;
+    text-transform:uppercase;
+    color:#ff1493;
+    background:#fff0f7;
+}
+
+.uploadProgressHeading p{
+    margin:0;
+    color:#777;
+    font-size:13px;
+}
+
+.uploadProgressIcon{
+    width:48px;
+    height:48px;
+    border-radius:50%;
+    background:linear-gradient(135deg,#fff0f7,#ffe5f2);
+    display:grid;
+    place-items:center;
+    font-size:20px;
+    box-shadow:0 10px 24px rgba(255,20,147,.12);
+    transition:transform .25s ease, background .25s ease;
+}
+
+.uploadProgressIcon.spinning{
+    animation:spin 1s linear infinite;
+}
+
+.uploadProgressIcon.complete{
+    background:linear-gradient(135deg,#e8fff0,#dff8e5);
+    transform:scale(1.04);
+}
+
+.uploadProgressBar{
+    position:relative;
+    width:100%;
+    height:10px;
+    border-radius:999px;
+    background:#f3f4f8;
+    overflow:hidden;
+    margin:14px 0 10px;
+    box-shadow:inset 0 1px 2px rgba(0,0,0,.04);
+}
+
+.uploadProgressFill{
+    height:100%;
+    width:0;
+    border-radius:999px;
+    background:linear-gradient(90deg,#ff1493,#ff59b6);
+    transition:width .65s cubic-bezier(.22,1,.36,1);
+    box-shadow:0 0 24px rgba(255,20,147,.25);
+}
+
+.uploadProgressFill::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.6),transparent);
+    animation:shimmer 1.4s linear infinite;
+    transform:translateX(-100%);
+}
+
+.uploadProgressSteps{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    font-size:12px;
+    color:#777;
+    position:relative;
+    z-index:1;
+}
+
+.uploadProgressSteps span{
+    padding:6px 10px;
+    border-radius:999px;
+    background:#f7f8fc;
+    transition:background .25s ease, color .25s ease, transform .25s ease;
+}
+
+.uploadProgressSteps span.active{
+    background:#ff1493;
+    color:white;
+    transform:translateY(-1px);
+}
+
+.uploadProgressMeta{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-top:8px;
+    color:#777;
+    font-size:13px;
+    position:relative;
+    z-index:1;
+}
+
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+@keyframes shimmer {
+    100% {
+        transform:translateX(100%);
+    }
+}
+
+.contentPanel{
+    margin-top:12px;
+}
+
+.translationControls,
+.downloadActions{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    margin:12px 0 16px;
+}
+
+.translationBtn,
+.actionBtn{
+    border:none;
+    border-radius:999px;
+    padding:10px 14px;
+    background:#fff0f7;
+    color:#ff1493;
+    font-weight:600;
+    cursor:pointer;
+}
+
+.translationBtn.active,
+.actionBtn:hover,
+.translationBtn:hover{
+    background:#ff1493;
+    color:white;
+}
+
+.translationPreview{
+    background:var(--surface-soft);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:16px;
+    line-height:1.7;
+    color:#444;
+    white-space:pre-wrap;
+}
+
+.downloadHint{
+    color:var(--text-muted);
+    margin-top:8px;
+    font-size:14px;
+}
+
+.downloadActions{
+    margin:14px 0 16px;
+}
+
+.downloadLanguageBtn{
+    border:1px solid rgba(255,20,147,.16);
+    border-radius:999px;
+    padding:10px 14px;
+    background:var(--surface-soft);
+    color:var(--text);
+    font-weight:600;
+    cursor:pointer;
+    transition:all .2s ease;
+}
+
+.downloadLanguageBtn.active,
+.downloadLanguageBtn:hover{
+    background:#ff1493;
+    color:white;
+    border-color:#ff1493;
+}
+
+.downloadPrimaryBtn{
+    min-width:180px;
+    padding:12px 18px;
+    border:none;
+    border-radius:999px;
+}
+
+.downloadStatus{
+    margin-top:12px;
+    color:var(--text-muted);
+    font-size:13px;
+}
+
+.settingsList{
+    display:grid;
+    gap:12px;
+    margin-top:12px;
+}
+
+.settingsRow{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:12px 0;
+    border-bottom:1px solid var(--border);
+    gap:12px;
+}
+
+.dashboard{
+    display:flex;
+    min-height:100vh;
+    background:linear-gradient(135deg,#f6f7ff 0%,#f9f8fd 100%);
+    transition:background .25s ease;
+}
+
+body.dark-mode .dashboard{
+    background:linear-gradient(135deg,#101624 0%,#171b2e 100%);
+}
+
+/* ================= Sidebar ================= */
+
+.sidebar{
+
+    width:260px;
+
+    height:100vh;
+
+    background:var(--sidebar-bg);
+
+    border-right:1px solid var(--border);
+
+    padding:30px 25px;
+
+    position:fixed;
+
+    left:0;
+
+    top:0;
+
+}
+
+.dashboardLogo{
+
+    font-size:34px;
+
+    font-weight:800;
+
+    margin-bottom:50px;
+
+}
+
+.dashboardLogo span{
+
+    color:#ff1493;
+
+}
+
+.sidebar ul{
+
+    list-style:none;
+
+}
+
+.sidebar li{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:14px;
+
+    padding:16px;
+
+    margin-bottom:12px;
+
+    border-radius:16px;
+
+    cursor:pointer;
+
+    font-weight:600;
+    position:relative;
+    overflow:hidden;
+    transition:transform .25s ease, background .25s ease, color .25s ease, box-shadow .25s ease;
+
+}
+
+.sidebar li svg{
+
+    width:20px;
+
+    height:20px;
+
+}
+
+.sidebar li:hover{
+
+    background:#ff1493;
+
+    color:#fff;
+    transform:translateX(2px);
+    box-shadow:0 10px 25px rgba(255,20,147,.12);
+
+}
+
+.sidebar li:hover svg{
+
+    stroke:#fff;
+
+}
+
+.sidebar li.active{
+
+    background:#ff1493;
+
+    color:#fff;
+
+}
+
+.sidebar li.active svg{
+
+    stroke:#fff;
+
+}
+
+/* ================= Main ================= */
+
+.dashboardContent{
+
+    margin-left:260px;
+
+    width:calc(100% - 260px);
+
+    padding:20px 24px 24px;
+
+}
+
+/* ================= Header ================= */
+
+.topBar{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+    margin-bottom:12px;
+
+}
+
+.topBar h1{
+
+    font-size:46px;
+
+    font-weight:800;
+
+}
+
+.topBar p{
+
+    margin-top:8px;
+
+    color:#777;
+
+    font-size:18px;
+
+}
+
+.primaryBtn{
+
+    background:#ff1493;
+
+    color:#fff;
+
+    border:none;
+
+    padding:16px 30px;
+
+    border-radius:16px;
+
+    cursor:pointer;
+
+    font-size:16px;
+
+    font-weight:600;
+    box-shadow:0 10px 25px rgba(255,20,147,.16);
+    transition:transform .25s ease, box-shadow .25s ease, background .25s ease;
+
+}
+
+.primaryBtn:hover{
+
+    transform:translateY(-3px) scale(1.01);
+
+    box-shadow:0 12px 30px rgba(255,20,147,.25);
+
+}
+
+/* ================= Bento Grid ================= */
+
+.bentoGrid{
+
+    display:grid;
+
+    grid-template-columns:320px 1fr 320px;
+
+    grid-template-areas:
+        "score summary summary"
+        "parameters recommendation recommendation"
+        "assistant assistant assistant";
+
+    gap:12px;
+
+    align-items:start;
+
+}
+
+
+.card:hover{
+
+    transform:translateY(-4px);
+
+    box-shadow:0 18px 40px rgba(255,20,147,.12);
+
+}
+
+.card h3{
+
+    font-size:22px;
+
+    margin-bottom:10px;
+
+}
+
+/* Grid Areas */
+
+.healthScore{
+
+    grid-area:score;
+
+}
+
+.summary{
+
+    grid-area:summary;
+
+}
+
+.parameters{
+
+    grid-area:parameters;
+
+}
+
+.recommendation{
+
+    grid-area:recommendation;
+
+}
+
+.aiAssistant{
+
+    grid-area:assistant;
+
+}
+/* ==========================
+   DASHBOARD V2 - PART 2
+   Health Score + Summary +
+   Parameters + Recommendation
+==========================*/
+
+/* ================= Score Card ================= */
+
+.healthScore{
+
+    display:flex;
+
+    flex-direction:column;
+
+    justify-content:center;
+
+    align-items:center;
+
+}
+
+.circle{
+
+    width:132px;
+
+    height:132px;
+
+    border-radius:50%;
+
+    border:10px solid #ff1493;
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    margin:10px 0 14px;
+
+    color:#ff1493;
+
+    font-size:42px;
+
+    font-weight:800;
+
+    background:#fff;
+
+    box-shadow:0 12px 35px rgba(255,20,147,.12);
+    animation:scorePulse 2.4s ease-in-out infinite;
+
+}
+
+.healthScore h2{
+
+    font-size:26px;
+
+    color:#ff1493;
+
+    margin-top:4px;
+
+}
+
+.riskBadge{
+
+    display:inline-block;
+
+    margin-top:10px;
+
+    background:#dff8e5;
+
+    color:#15803d;
+
+    padding:7px 16px;
+
+    border-radius:25px;
+
+    font-size:14px;
+
+    font-weight:600;
+
+}
+
+.scoreText{
+
+    margin-top:12px;
+
+    color:#777;
+
+    line-height:1.6;
+
+    font-size:14px;
+
+}
+
+.healthScore p{
+
+    color:#777;
+
+    margin-top:4px;
+
+}
+
+
+
+/* ================= Summary ================= */
+
+.summary{
+
+    display:flex;
+
+    flex-direction:column;
+
+    justify-content:flex-start;
+
+}
+
+.summaryList{
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:8px;
+
+}
+
+.summaryItem{
+
+    background:var(--summary-bg);
+
+    border-left:5px solid #ff1493;
+
+    padding:10px 12px;
+
+    border-radius:12px;
+
+    color:#555;
+
+    font-size:15px;
+    transition:transform .25s ease, box-shadow .25s ease;
+
+}
+
+.summaryItem:hover{
+
+    transform:translateX(4px);
+
+    box-shadow:0 10px 22px rgba(255,20,147,.08);
+
+}
+
+/* ================= Parameters ================= */
+
+.parameters{
+
+    display:flex;
+
+    flex-direction:column;
+
+}
+
+.parameter{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    padding:12px 0;
+
+    border-bottom:1px solid #f1f1f1;
+    transition:transform .2s ease, opacity .2s ease;
+
+}
+
+.parameter:hover{
+
+    transform:translateX(3px);
+
+    opacity:.95;
+
+}
+
+.parameter:last-child{
+
+    border-bottom:none;
+
+}
+
+.parameter span:first-child{
+
+    font-weight:600;
+
+    color:#444;
+
+}
+
+/* Status Badges */
+
+.good{
+
+    background:#dcfce7;
+
+    color:#15803d;
+
+    padding:7px 18px;
+
+    border-radius:25px;
+
+    font-size:14px;
+
+    font-weight:600;
+
+}
+
+.warning{
+
+    background:#fff4d6;
+
+    color:#b7791f;
+
+    padding:7px 18px;
+
+    border-radius:25px;
+
+    font-size:14px;
+
+    font-weight:600;
+
+}
+
+.danger{
+
+    background:#ffe3e3;
+
+    color:#dc2626;
+
+    padding:7px 18px;
+
+    border-radius:25px;
+
+    font-size:14px;
+
+    font-weight:600;
+
+}
+
+/* ================= Recommendation ================= */
+
+.recommendation{
+
+    display:flex;
+
+    flex-direction:column;
+
+}
+
+.recommendation ul{
+
+    padding-left:20px;
+
+}
+
+.recommendation li{
+
+    margin-bottom:6px;
+
+    color:#555;
+
+    line-height:1.6;
+    animation:fadeInUp .45s ease both;
+}
+/* ==========================
+   DASHBOARD V2 - PART 3
+   Chart + Actions + Responsive
+==========================*/
+
+/* ================= Chart ================= */
+
+.chart{
+
+    display:flex;
+
+    flex-direction:column;
+
+}
+
+.chartArea{
+
+    flex:1;
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    padding:10px;
+
+}
+
+.chartArea svg{
+
+    width:100%;
+
+    height:220px;
+
+}
+
+.healthLine{
+
+    stroke:#ff1493;
+
+    stroke-width:5;
+
+    fill:none;
+
+    stroke-linecap:round;
+
+    stroke-linejoin:round;
+
+    stroke-dasharray:700;
+
+    stroke-dashoffset:700;
+
+    animation:drawLine 2.5s ease forwards;
+
+}
+
+@keyframes drawLine{
+
+    to{
+
+        stroke-dashoffset:0;
+
+    }
+
+}
+
+/* ================= Actions ================= */
+
+.actions{
+
+    display:flex;
+
+    flex-direction:column;
+
+}
+
+.actionBtn{
+
+    width:100%;
+
+    border:none;
+
+    padding:15px;
+
+    margin-bottom:15px;
+
+    border-radius:16px;
+
+    background:#fff0f7;
+
+    color:#ff1493;
+
+    font-size:16px;
+
+    font-weight:600;
+
+    cursor:pointer;
+
+    transition:.3s;
+
+}
+
+.actionBtn:hover{
+
+    background:#ff1493;
+
+    color:white;
+
+    transform:translateY(-3px) scale(1.01);
+
+}
+
+/* ================= Scrollbar ================= */
+
+::-webkit-scrollbar{
+
+    width:8px;
+
+}
+
+::-webkit-scrollbar-thumb{
+
+    background:#ff1493;
+
+    border-radius:20px;
+
+}
+
+/* ================= Responsive ================= */
+
+@media(max-width:1300px){
+
+.bentoGrid{
+
+grid-template-columns:1fr 1fr;
+
+grid-template-areas:
+
+"score summary"
+
+"parameters recommendation"
+
+"chart actions"
+
+"assistant assistant";
+
+}
+
+.dashboardContent{
+    padding:30px;
+}
+
+}
+
+@media(max-width:900px){
+
+.sidebar{
+
+display:none;
+
+}
+
+.dashboardContent{
+
+margin-left:0;
+
+width:100%;
+
+padding:20px;
+
+}
+
+.topBar{
+
+flex-direction:column;
+
+align-items:flex-start;
+
+gap:16px;
+
+}
+
+.primaryBtn{
+    width:100%;
+}
+
+.bentoGrid{
+
+grid-template-columns:1fr;
+
+grid-template-areas:
+
+"score"
+
+"summary"
+
+"parameters"
+
+"recommendation"
+
+"assistant";
+
+}
+
+.chatMessages{
+    height:360px;
+}
+
+}
+
+@media(max-width:600px){
+
+.dashboardContent{
+    padding:18px;
+}
+
+.topBar h1{
+    font-size:32px;
+}
+
+.topBar p{
+    font-size:16px;
+}
+
+.card{
+    padding:22px;
+}
+
+.circle{
+    width:120px;
+    height:120px;
+    font-size:40px;
+}
+
+.chatMessages{
+    height:320px;
+}
+
+.userBubble,
+.botBubble{
+    max-width:85%;
+}
+
+}
+
+/* ================= Card Animation ================= */
+
+/* ================= Cards ================= */
+
+.card{
+
+    background:var(--surface);
+
+    backdrop-filter:blur(15px);
+
+    padding:16px;
+    border-radius:24px;
+
+    border:1px solid var(--border);
+
+    box-shadow:var(--shadow);
+
+    transition:transform .35s ease, box-shadow .35s ease, border-color .35s ease;
+
+    animation:fadeUp .7s ease both;
+    will-change:transform, box-shadow;
+
+}
+
+.card:hover{
+
+    transform:translateY(-6px) scale(1.01);
+
+    box-shadow:0 25px 55px rgba(255,20,147,.15);
+
+    border-color:rgba(255,20,147,.16);
+
+}
+
+.card h3{
+
+    font-size:24px;
+
+    margin-bottom:14px;
+
+    font-weight:700;
+
+    color:#222;
+
+}
+@keyframes fadeUp{
+
+from{
+
+opacity:0;
+
+transform:translateY(40px);
+
+}
+
+to{
+
+opacity:1;
+
+transform:translateY(0);
+
+}
+
+}
+
+@keyframes scorePulse{
+
+    0%,100%{
+        transform:scale(1);
+        box-shadow:0 12px 35px rgba(255,20,147,.12);
+    }
+
+    50%{
+        transform:scale(1.03);
+        box-shadow:0 16px 40px rgba(255,20,147,.16);
+    }
+
+}
+
+@keyframes fadeInUp{
+
+    from{
+        opacity:0;
+        transform:translateY(10px);
+    }
+
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+
+}
+.aiAssistant{
+
+    grid-area:assistant;
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:10px;
+
+}
+
+.assistantHeader{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:12px;
+
+}
+
+.assistantAvatar{
+
+    width:50px;
+
+    height:50px;
+
+    border-radius:50%;
+
+    background:#ff1493;
+
+    color:white;
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    font-size:28px;
+
+}
+
+.assistantHeader h3{
+
+    margin:0;
+
+}
+
+.assistantHeader p{
+
+    color:#777;
+
+    margin-top:5px;
+
+}
+
+.chatWindow{
+
+    background:var(--surface-soft);
+
+    border-radius:18px;
+
+    padding:12px;
+
+    min-height:120px;
+
+}
+
+.botMessage{
+
+    background:white;
+
+    border-left:5px solid #ff1493;
+
+    padding:14px;
+
+    border-radius:14px;
+
+    color:#555;
+
+    line-height:1.8;
+
+}
+
+.chatInput{
+
+    display:flex;
+
+    gap:10px;
+
+}
+
+.chatInput input{
+
+    flex:1;
+
+    border:none;
+
+    background:#f5f5f7;
+
+    padding:14px;
+
+    border-radius:14px;
+
+    outline:none;
+
+    font-size:16px;
+
+}
+
+.chatInput button{
+
+    background:#ff1493;
+
+    color:white;
+
+    border:none;
+
+    padding:14px 22px;
+
+    border-radius:14px;
+
+    cursor:pointer;
+
+    transition:.3s;
+
+}
+
+.chatInput button:hover{
+
+    transform:translateY(-2px);
+
+    box-shadow:0 10px 25px rgba(255,20,147,.2);
+
+}
+/* ================= Chat ================= */
+
+.chatMessages{
+
+    max-height:420px;
+    min-height:170px;
+
+    overflow-y:auto;
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:8px;
+
+    padding:2px 6px 2px 0;
+
+    scroll-behavior:smooth;
+
+}
+
+.botBubble{
+
+    align-self:flex-start;
+
+    background:var(--chat-bg);
+
+    padding:16px 18px;
+
+    border-radius:18px;
+
+    max-width:78%;
+
+    line-height:1.7;
+    color:#111111;
+    border-left:5px solid #ff1493;
+    animation:fadeInUp .35s ease both;
+    box-shadow:0 8px 20px rgba(255,20,147,.04);
+
+}
+
+.botBubble p{
+    margin:0 0 10px;
+    color:#000;
+    font-size:15px;
+}
+
+.botBubble p:last-child{
+    margin-bottom:0;
+}
+
+.botBubble ul{
+    margin:8px 0 0 18px;
+    padding:0;
+}
+
+.botBubble li{
+    margin-bottom:7px;
+    color:#000;
+    font-size:15px;
+}
+
+.botBubble strong{
+    color:#000;
+}
+
+.botBubble p + p{
+    margin-top:8px;
+}
+
+.userBubble{
+
+    align-self:flex-end;
+
+    background:#ff1493;
+
+    color:white;
+
+    padding:16px 18px;
+
+    border-radius:18px;
+
+    max-width:78%;
+
+    line-height:1.7;
+    animation:fadeInUp .35s ease both;
+
+}
+
+.chatInputBox{
+
+    margin-top:16px;
+
+}
+
+.chatInputBox input{
+    transition:box-shadow .25s ease, transform .25s ease;
+}
+
+.chatInputBox input:focus{
+    box-shadow:0 10px 28px rgba(255,20,147,.10);
+    transform:translateY(-1px);
+}
+
+.chatInputBox input{
+
+    width:100%;
+
+    padding:18px 22px;
+
+    border:none;
+
+    outline:none;
+
+    border-radius:18px;
+
+    background:var(--surface-muted);
+    color:var(--text);
+
+    font-size:16px;
+
+}
+
+.typingBubble{
+
+    display:flex;
+
+    gap:8px;
+
+    padding:18px;
+    align-self:flex-start;
+    animation:fadeInUp .25s ease both;
+
+}
+
+.typingBubble span{
+
+    width:10px;
+
+    height:10px;
+
+    border-radius:50%;
+
+    background:#ff1493;
+
+    animation:typing 1s infinite;
+
+}
+
+.typingBubble span:nth-child(2){
+
+    animation-delay:.2s;
+
+}
+
+.typingBubble span:nth-child(3){
+
+    animation-delay:.4s;
+
+}
+
+@keyframes typing{
+
+    0%,100%{
+
+        transform:translateY(0);
+
+        opacity:.4;
+
+    }
+
+    50%{
+
+        transform:translateY(-8px);
+
+        opacity:1;
+
+    }
+
+}
+/* ================= User Chat ================= */
+
+.userMessage{
+
+    display:flex;
+
+    justify-content:flex-end;
+
+    align-items:flex-end;
+
+    gap:12px;
+
+    margin:10px 0;
+
+}
+
+.userAvatar{
+
+    width:42px;
+
+    height:42px;
+
+    border-radius:50%;
+
+    background:linear-gradient(135deg,#ff1493,#ff4db8);
+
+    color:white;
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    flex-shrink:0;
+
+    box-shadow:0 8px 20px rgba(255,20,147,.25);
+
+}
+
+.userAvatar svg{
+
+    width:20px;
+
+    height:20px;
+
+    stroke:white;
+
+}
+
+.userBubble{
+
+    background:#ff1493;
+
+    color:white;
+
+    padding:16px 20px;
+
+    border-radius:20px 20px 6px 20px;
+
+    max-width:65%;
+
+    line-height:1.6;
+
+    word-break:break-word;
+
+}

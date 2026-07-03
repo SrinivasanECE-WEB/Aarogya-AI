@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Aarogya AI</title>
+
+    <link rel="stylesheet" href="login.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+
+    <div class="backgroundBlur blur1"></div>
+    <div class="backgroundBlur blur2"></div>
+
+    <div class="loginContainer">
+
+        <!-- Left Side -->
+
+        <div class="leftPanel">
+
+            <h1 class="welcomeTitle">
+    Welcome to Aarogya AI
+</h1>
+
+<p class="welcomeText">
+    Securely access your medical reports, receive AI-powered health insights,
+    monitor your health trends, and chat with your personal healthcare assistant.
+</p>
+
+            <ul class="features">
+
+                <li>
+                    <i data-lucide="shield-check"></i>
+                    Secure Medical Reports
+                </li>
+
+                <li>
+                    <i data-lucide="brain"></i>
+                    AI Health Analysis
+                </li>
+
+                <li>
+                    <i data-lucide="activity"></i>
+                    Personalized Dashboard
+                </li>
+
+                <li>
+                    <i data-lucide="bot"></i>
+                    AI Health Assistant
+                </li>
+
+            </ul>
+
+        </div>
+
+        <!-- Right Side -->
+
+        <div class="rightPanel">
+
+            <div class="loginCard">
+
+                <h2>Login</h2>
+
+                <p class="subtitle">
+                    Enter your credentials to continue
+                </p>
+
+                <form id="loginForm">
+
+                    <div class="inputGroup">
+
+                        <label>Email Address</label>
+
+                        <div class="inputBox">
+
+                            <i data-lucide="mail"></i>
+
+                            <input
+                                type="email"
+                                id="email"
+                                placeholder="Enter your email"
+                                required
+                            >
+
+                        </div>
+
+                    </div>
+
+                    <div class="inputGroup">
+
+                        <label>Password</label>
+
+                        <div class="inputBox">
+
+                            <i data-lucide="lock"></i>
+
+                            <input
+                                type="password"
+                                id="password"
+                                placeholder="Enter your password"
+                                required
+                            >
+
+                            <button
+                                type="button"
+                                class="togglePassword"
+                                id="togglePassword">
+
+                                <i data-lucide="eye"></i>
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    <div class="loginOptions">
+
+                        <label class="remember">
+
+                            <input type="checkbox">
+
+                            Remember Me
+
+                        </label>
+
+                        <a href="#">Forgot Password?</a>
+
+                    </div>
+
+                    <button
+                        type="submit"
+                        class="loginBtn">
+
+                        Login
+
+                    </button>
+
+                </form>
+
+               
+
+                <p class="signupText">
+
+                    Don't have an account?
+
+                    <a href="signup.html">
+
+                        Create Account
+
+                    </a>
+
+                </p>
+
+                <a href="index.html" class="backHome">
+
+                    ← Back to Home
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+<script>
+
+lucide.createIcons();
+
+</script>
+
+<script src="login.js"></script>
+
+</body>
+
+</html>

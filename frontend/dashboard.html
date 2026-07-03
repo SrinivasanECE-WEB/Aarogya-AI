@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Aarogya AI Dashboard</title>
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="dashboard.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- ================= Sidebar ================= -->
+
+    <aside class="sidebar">
+
+        <div class="dashboardLogo">
+            Aarogya<span>AI</span>
+        </div>
+
+        <ul>
+
+            <li class="active" data-view="dashboard">
+                <i data-lucide="layout-dashboard"></i>
+                Dashboard
+            </li>
+
+            <li id="chatMenu" data-view="chat">
+                <i data-lucide="message-circle"></i>
+                AI Chat
+            </li>
+
+            <li data-view="translate">
+                <i data-lucide="languages"></i>
+                Translate
+            </li>
+
+            <li data-view="download">
+                <i data-lucide="download"></i>
+                Download
+            </li>
+
+            <li data-view="settings">
+                <i data-lucide="settings"></i>
+                Settings
+            </li>
+
+            <li class="sidebarAction" id="uploadBtn" data-view="upload">
+                <i data-lucide="file-plus"></i>
+                Analyze New Report
+            </li>
+
+        </ul>
+
+    </aside>
+
+    <!-- ================= Main Content ================= -->
+
+    <main class="dashboardContent">
+
+        <div class="uploadProgressCard" id="uploadProgressCard" aria-live="polite">
+            <div class="uploadProgressGlow"></div>
+            <div class="uploadProgressHeader">
+                <div class="uploadProgressIcon" id="uploadProgressIcon">📄</div>
+                <div class="uploadProgressHeading">
+                    <div class="uploadProgressTitleRow">
+                        <h3>Upload Progress</h3>
+                        <span class="uploadProgressBadge">Live</span>
+                    </div>
+                    <p id="uploadProgressLabel">Preparing your report workflow</p>
+                </div>
+            </div>
+            <div class="uploadProgressBar">
+                <div class="uploadProgressFill" id="uploadProgressFill"></div>
+            </div>
+            <div class="uploadProgressMeta">
+                <span id="uploadProgressPercent">0%</span>
+                <span>Working smoothly</span>
+            </div>
+            <div class="uploadProgressSteps" id="uploadProgressSteps">
+                <span class="active">Uploading Report</span>
+                <span>Reading Report</span>
+                <span>Extracting Text</span>
+                <span>AI Analyzing</span>
+                <span>Generating Dashboard</span>
+            </div>
+        </div>
+
+        <!-- Header -->
+
+        <header class="topBar">
+
+            <div>
+
+                <h1>AI Medical Analysis</h1>
+
+                <p id="welcomeMessage">Welcome back, Srinivasan 👋</p>
+
+            </div>
+
+            <button class="primaryBtn" id="logoutBtn" style="margin-left: 12px; background: #333; box-shadow: none;">
+
+    Logout
+
+</button>
+
+<input
+    type="file"
+    id="fileInput"
+    accept=".pdf,.png,.jpg,.jpeg"
+    hidden
+>
+
+        </header>
+
+        <!-- ================= Bento Grid ================= -->
+
+        <section class="bentoGrid" id="dashboardGrid">
+
+            <!-- ================= Health Score ================= -->
+
+            <div class="card healthScore">
+
+                <h3>Health Score</h3>
+
+                <div class="circle" id="healthScoreValue">
+                    92
+                </div>
+
+                <h2 id="healthScoreLabel">Excellent</h2>
+
+                <span class="riskBadge" id="riskBadge">
+                    Low Risk
+                </span>
+
+                <p class="scoreText" id="healthScoreText">
+                    Your overall health indicators are within the normal range.
+                    Continue maintaining a healthy lifestyle and attend regular
+                    medical checkups.
+                </p>
+
+            </div>
+
+            <!-- ================= AI Summary ================= -->
+
+            <div class="card summary">
+
+                <h3>AI Summary</h3>
+
+                <div class="summaryList" id="summaryList">
+
+                    <div class="summaryItem">
+                        ✅ Blood pressure is within the normal range.
+                    </div>
+
+                    <div class="summaryItem">
+                        ✅ Blood glucose level appears stable.
+                    </div>
+
+                    <div class="summaryItem">
+                        ⚠ Mild Vitamin D deficiency detected.
+                    </div>
+
+                    <div class="summaryItem">
+                        💧 Increase daily water intake and maintain hydration.
+                    </div>
+
+                    <div class="summaryItem">
+                        🥗 Balanced nutrition and regular exercise are recommended.
+                    </div>
+
+                </div>
+
+            </div>
+                        <!-- ================= Health Parameters ================= -->
+
+            <div class="card parameters" id="parametersCard">
+
+                <h3>Health Parameters</h3>
+
+                <div id="parametersList">
+                    <div class="parameter">
+                        <span>Blood Pressure</span>
+                        <span class="good">Normal</span>
+                    </div>
+
+                    <div class="parameter">
+                        <span>Blood Sugar</span>
+                        <span class="good">Normal</span>
+                    </div>
+
+                    <div class="parameter">
+                        <span>Heart Rate</span>
+                        <span class="good">72 BPM</span>
+                    </div>
+
+                    <div class="parameter">
+                        <span>Vitamin D</span>
+                        <span class="warning">Low</span>
+                    </div>
+
+                    <div class="parameter">
+                        <span>Cholesterol</span>
+                        <span class="good">Healthy</span>
+                    </div>
+
+                    <div class="parameter">
+                        <span>BMI</span>
+                        <span class="good">22.4</span>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ================= AI Recommendation ================= -->
+
+            <div class="card recommendation">
+
+                <h3>AI Recommendations</h3>
+
+                <ul id="recommendationsList">
+
+                    <li>Increase Vitamin D intake through food and sunlight.</li>
+
+                    <li>Drink at least 2.5 litres of water daily.</li>
+
+                    <li>Exercise for 30–45 minutes every day.</li>
+
+                    <li>Reduce processed foods and excess sugar.</li>
+
+                    <li>Sleep for 7–8 hours every night.</li>
+
+                    <li>Repeat your health checkup after 3 months.</li>
+
+                </ul>
+
+            </div>
+
+            <!-- ================= AI Assistant ================= -->
+
+            <div class="card aiAssistant" id="chat">
+
+                <div class="assistantHeader">
+
+                    <div class="assistantAvatar">
+                        🤖
+                    </div>
+
+                    <div>
+                        <h3>Aarogya AI Assistant</h3>
+                        <p>Powered by Gemini AI</p>
+                    </div>
+
+                </div>
+
+                <div class="chatMessages" id="chatMessages">
+
+                    <div class="botBubble">
+                        👋 Hello Srinivasan!
+                        <br><br>
+                        I have analyzed your medical report.
+                        Ask me anything regarding your health.
+                    </div>
+
+                </div>
+
+                <div class="chatInputBox">
+
+                    <input
+                        id="messageInput"
+                        type="text"
+                        placeholder="Ask about your medical report..."
+                    >
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <section class="card contentPanel" id="translationPanel" style="display:none;">
+            <h3>Translation</h3>
+            <div class="translationControls">
+                <button class="translationBtn active" data-lang="en">English</button>
+                <button class="translationBtn" data-lang="ta">Tamil</button>
+                <button class="translationBtn" data-lang="hi">Hindi</button>
+                <button class="translationBtn" data-lang="te">Telugu</button>
+                <button class="translationBtn" data-lang="ml">Malayalam</button>
+                <button class="translationBtn" data-lang="kn">Kannada</button>
+            </div>
+            <div class="translationPreview" id="translationPreview">
+                Select a language to translate your AI summary, parameters, recommendations and chat answers.
+            </div>
+        </section>
+
+        <section class="card contentPanel" id="downloadPanel" style="display:none;">
+            <h3>Download Report</h3>
+            <p class="downloadHint">Choose a language, then download a translated PDF report.</p>
+            <div class="downloadActions">
+                <button type="button" class="downloadLanguageBtn active" data-lang="en">English</button>
+                <button type="button" class="downloadLanguageBtn" data-lang="ta">Tamil</button>
+                <button type="button" class="downloadLanguageBtn" data-lang="hi">Hindi</button>
+                <button type="button" class="downloadLanguageBtn" data-lang="te">Telugu</button>
+                <button type="button" class="downloadLanguageBtn" data-lang="ml">Malayalam</button>
+                <button type="button" class="downloadLanguageBtn" data-lang="kn">Kannada</button>
+            </div>
+            <button type="button" class="actionBtn downloadPrimaryBtn" id="downloadPdfBtn">Download PDF</button>
+            <p class="downloadStatus" id="downloadStatus">Select a language to prepare your PDF.</p>
+        </section>
+
+        <section class="card contentPanel" id="settingsPanel" style="display:none;">
+            <h3>Settings</h3>
+            <div class="settingsList">
+                <div class="settingsRow">
+                    <span>Profile Information</span>
+                    <strong id="settingsProfileName">Aarogya User</strong>
+                </div>
+                <div class="settingsRow">
+                    <span>Change Password</span>
+                    <strong>Secure</strong>
+                </div>
+                <div class="settingsRow">
+                    <span>Language Preference</span>
+                    <strong>English</strong>
+                </div>
+                <div class="settingsRow">
+                    <span>Notification Preference</span>
+                    <strong>Enabled</strong>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+</div>
+
+<script>
+    lucide.createIcons();
+
+    // Scroll to AI Chat when sidebar menu is clicked
+    const chatMenu = document.getElementById("chatMenu");
+    const chatSection = document.getElementById("chat");
+
+    if (chatMenu && chatSection) {
+        chatMenu.addEventListener("click", () => {
+            chatSection.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+        });
+    }
+</script>
+
+<script src="dashboard.js"></script>
+
+</body>
+</html>

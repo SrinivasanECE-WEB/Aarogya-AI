@@ -1,0 +1,143 @@
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+
+    font-family:'Segoe UI',sans-serif;
+
+    background:linear-gradient(
+        135deg,
+        #fff5fa,
+        #ffe4f1
+    );
+
+    min-height:100vh;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    padding:30px;
+}
+
+.main-container{
+
+    width:100%;
+    max-width:1000px;
+}
+
+.hero{
+
+    text-align:center;
+    margin-bottom:30px;
+}
+
+.hero h1{
+
+    color:#ff1493;
+    font-size:3rem;
+}
+
+.tagline{
+
+    color:#666;
+    margin-top:10px;
+    font-size:18px;
+}
+
+.upload-card{
+
+    background:white;
+
+    padding:30px;
+
+    border-radius:25px;
+
+    box-shadow:
+    0 10px 30px rgba(255,20,147,.15);
+
+    margin-bottom:25px;
+}
+
+.upload-card h2{
+
+    color:#ff1493;
+    margin-bottom:20px;
+}
+
+input[type="file"]{
+
+    width:100%;
+    margin-bottom:20px;
+}
+
+button{
+
+    width:100%;
+
+    border:none;
+
+    padding:15px;
+
+    border-radius:15px;
+
+    background:#ff1493;
+
+    color:white;
+
+    font-size:18px;
+
+    cursor:pointer;
+
+    transition:.3s;
+}
+
+button:hover{
+
+    transform:translateY(-3px);
+
+    background:#ff0080;
+}
+
+#result{
+
+    margin-top:20px;
+}
+
+.result-card{
+
+    background:white;
+
+    padding:25px;
+
+    border-radius:25px;
+
+    box-shadow:
+    0 10px 30px rgba(255,20,147,.15);
+
+    line-height:1.8;
+}
+
+.result-card h2{
+
+    color:#ff1493;
+    margin-bottom:15px;
+}
+
+.summary-box{
+
+    background:#fff0f7;
+
+    padding:20px;
+
+    border-radius:15px;
+
+    color:#333;
+
+    white-space:pre-wrap;
+}
+

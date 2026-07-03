@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up | Aarogya AI</title>
+
+    <link rel="stylesheet" href="login.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+
+    <div class="backgroundBlur blur1"></div>
+    <div class="backgroundBlur blur2"></div>
+
+    <div class="loginContainer">
+
+        <div class="leftPanel">
+
+            <h1 class="welcomeTitle">
+                Welcome to Aarogya AI
+            </h1>
+
+            <p class="welcomeText">
+                Create your secure account to access medical reports, AI insights,
+                and your personalized healthcare dashboard.
+            </p>
+
+            <ul class="features">
+
+                <li>
+                    <i data-lucide="shield-check"></i>
+                    Secure Medical Reports
+                </li>
+
+                <li>
+                    <i data-lucide="brain"></i>
+                    AI Health Analysis
+                </li>
+
+                <li>
+                    <i data-lucide="activity"></i>
+                    Personalized Dashboard
+                </li>
+
+                <li>
+                    <i data-lucide="bot"></i>
+                    AI Health Assistant
+                </li>
+
+            </ul>
+
+        </div>
+
+        <div class="rightPanel">
+
+            <div class="loginCard">
+
+                <h2>Create Account</h2>
+
+                <p class="subtitle">
+                    Sign up to continue your health journey
+                </p>
+
+                <form id="signupForm">
+
+                    <div class="inputGroup">
+
+                        <label>Full Name</label>
+
+                        <div class="inputBox">
+
+                            <i data-lucide="user"></i>
+
+                            <input
+                                type="text"
+                                id="fullName"
+                                placeholder="Enter your full name"
+                                autocomplete="name"
+                                required
+                            >
+
+                        </div>
+
+                    </div>
+
+                    <div class="inputGroup">
+
+                        <label>Email Address</label>
+
+                        <div class="inputBox">
+
+                            <i data-lucide="mail"></i>
+
+                            <input
+                                type="email"
+                                id="email"
+                                placeholder="Enter your email"
+                                autocomplete="email"
+                                required
+                            >
+
+                        </div>
+
+                    </div>
+
+                    <div class="inputGroup">
+
+                        <label>Password</label>
+
+                        <div class="inputBox">
+
+                            <i data-lucide="lock"></i>
+
+                            <input
+                                type="password"
+                                id="password"
+                                placeholder="Create a password"
+                                autocomplete="new-password"
+                                required
+                            >
+
+                        </div>
+
+                    </div>
+
+                    <div class="inputGroup">
+
+                        <label>Confirm Password</label>
+
+                        <div class="inputBox">
+
+                            <i data-lucide="lock"></i>
+
+                            <input
+                                type="password"
+                                id="confirmPassword"
+                                placeholder="Confirm your password"
+                                autocomplete="new-password"
+                                required
+                            >
+
+                        </div>
+
+                    </div>
+
+                    <div id="formMessage" class="subtitle" style="margin-top: 8px; margin-bottom: 18px;"></div>
+
+                    <button
+                        type="submit"
+                        class="loginBtn">
+
+                        Create Account
+
+                    </button>
+
+                </form>
+
+                <p class="signupText">
+
+                    Already have an account?
+
+                    <a href="login.html">
+
+                        Login
+
+                    </a>
+
+                </p>
+
+                <a href="index.html" class="backHome">
+
+                    ← Back to Home
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+<script>
+
+lucide.createIcons();
+
+</script>
+
+<script src="signup.js"></script>
+
+</body>
+
+</html>

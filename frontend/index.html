@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Aarogya AI</title>
+
+<link rel="stylesheet" href="style.css">
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet">
+
+</head>
+
+<body>
+<div class="background-animation">
+    <span></span>
+    <span></span>
+    <span></span>
+    <span></span>
+    <span></span>
+</div>
+<!-- Floating Background -->
+
+<div class="background">
+
+<div class="blob blob1"></div>
+
+<div class="blob blob2"></div>
+
+<div class="blob blob3"></div>
+
+</div>
+
+
+<!-- Navbar -->
+
+<nav class="navbar">
+
+<div class="logo">
+
+Aarogya<span>AI</span>
+
+<div class="online-dot"></div>
+
+</div>
+<ul>
+
+<li><a href="#hero">Home</a></li>
+
+<li><a href="#features">Features</a></li>
+
+<li><a href="dashboard.html?view=upload">Upload</a></li>
+
+<li id="navDashboardItem"><a id="navDashboardBtn" href="dashboard.html">Dashboard</a></li>
+
+<li><a href="dashboard.html#chat">AI Chat</a></li>
+
+</ul>
+
+<div class="navActions">
+
+    <span id="navWelcome" style="display:none; margin-right:12px; font-weight:600;"></span>
+
+    <a id="navLoginBtn" href="login.html?redirect=index.html" class="loginBtn">
+
+        Login
+
+    </a>
+
+    <a id="navLogoutBtn" href="#" class="loginBtn" style="display:none;">
+
+        Logout
+
+    </a>
+
+    <a href="dashboard.html" class="navButton" style="text-decoration:none; display:inline-flex; align-items:center; justify-content:center;">
+
+        Analyze Report
+
+    </a>
+
+</div>
+
+</nav>
+
+
+<!-- Hero -->
+
+<section class="hero" id="home">
+
+<div class="heroLeft" data-aos="fade-right">
+
+<h1>
+    Understand Your Health
+    <br>
+    <span>Not Just Your Report</span>
+</h1>
+
+<div class="badge">
+
+✨ Trusted AI Healthcare Assistant
+
+</div>
+
+<p>
+
+Upload MRI, CT Scan, Blood Test,
+X-Ray or Prescription Reports.
+
+Aarogya AI transforms complex medical
+reports into simple, patient-friendly
+health insights in seconds.
+
+</p>
+
+</p>
+
+<div class="heroButtons">
+
+<button class="primaryBtn"
+onclick="window.location.href='login.html?redirect=dashboard.html%3Fview%3Dupload'">
+
+Analyze Report
+
+</button>
+<button class="secondaryBtn" onclick="window.location.href='dashboard.html?view=upload'">
+
+Upload Report
+
+</button>
+
+</div>
+
+<div class="stats">
+
+<div>
+
+<h2>50K+</h2>
+
+<p>Reports Analyzed</p>
+
+</div>
+
+<div>
+
+<h2>99.2%</h2>
+
+<p>AIAccuracy</p>
+
+</div>
+
+<div>
+
+<h2>6</h2>
+
+<p>Supported Languages</p>
+
+</div>
+
+<div>
+
+<h2>&lt;30s</h2>
+
+<p>Average Analysis</p>
+
+</div>
+
+</div>
+
+</div>
+
+
+<div class="heroRight" data-aos="fade-left">
+
+    <div class="doctorHero">
+
+        <img src="images/doctor-ai.png" alt="Aarogya AI Doctor">
+
+    </div>
+
+</div>
+
+</section>
+<!-- =================================== -->
+<!-- FEATURES -->
+<!-- =================================== -->
+
+<section class="features" id="features">
+
+
+
+</div><div class="sectionTitle" data-aos="fade-up">
+
+    <span class="featureBadge">
+
+        ✨ WHY AAROGYA AI
+
+    </span>
+
+    <h2>
+
+        AI Powered Healthcare
+
+        <br>
+
+        <span>Designed for Everyone</span>
+
+    </h2>
+
+    <p>
+
+        Experience next-generation healthcare powered by Artificial Intelligence.
+        Upload reports, understand diagnoses, translate medical terms,
+        chat with AI and receive personalized health insights in seconds.
+
+    </p>
+
+</div>
+
+
+<div class="featureGrid">
+
+<div class="featureCard" data-aos="fade-up">
+
+<div class="featureIcon">
+<i data-lucide="file-text"></i>
+</div>
+
+<h3>Smart OCR</h3>
+
+<p>
+Extracts text from medical reports with high accuracy.
+</p>
+
+</div>
+
+
+<div class="featureCard" data-aos="fade-up" data-aos-delay="100">
+
+<div class="featureIcon">
+<i data-lucide="brain"></i>
+</div>
+
+<h3>AI Explanation</h3>
+
+<p>
+Explains complex medical terms in patient-friendly language.
+</p>
+
+</div>
+
+
+<div class="featureCard" data-aos="fade-up" data-aos-delay="200">
+
+<div class="featureIcon">
+<i data-lucide="activity"></i>
+</div>
+
+<h3>Health Score</h3>
+
+<p>
+Instant health score with risk level and recommendations.
+</p>
+
+</div>
+
+
+<div class="featureCard" data-aos="fade-up" data-aos-delay="300">
+
+<div class="featureIcon">
+<i data-lucide="languages"></i>
+</div>
+
+<h3>Multi Language</h3>
+
+<p>
+Translate reports into regional languages instantly.
+</p>
+
+</div>
+
+
+</section>
+<script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+
+<script>
+
+AOS.init({
+
+duration:1000,
+
+once:true
+
+});
+
+</script>
+<script>
+lucide.createIcons();
+</script>
+<script src="script.js"></script>
+</body>
+<!-- Floating Background -->
+
+
+</html>
