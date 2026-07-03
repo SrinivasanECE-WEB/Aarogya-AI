@@ -1,0 +1,14 @@
+fastapi
+uvicorn
+python-multipart
+python-dotenv
+pdfplumber
+easyocr
+google-generativeai
+Pillow
+opencv-python-headless
+numpy
+pydantic
+passlib[bcrypt]
+python-jose[cryptography]
+bcrypt
