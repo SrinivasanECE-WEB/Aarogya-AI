@@ -55,7 +55,6 @@ UPLOAD_FOLDER = "uploads"
 
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
-reader = easyocr.Reader(["en"])
 
 latest_report_text = ""
 
@@ -436,11 +435,10 @@ def extract_text(file_path):
 
                     text += page_text + "\n"
 
-    elif file_path.lower().endswith(
+    elif file_path.lower().endswith((".png", ".jpg", ".jpeg")):
 
-        (".png", ".jpg", ".jpeg")
-
-    ):
+        # Load EasyOCR only when an image is uploaded
+        reader = easyocr.Reader(["en"])
 
         result = reader.readtext(file_path)
 
@@ -449,9 +447,6 @@ def extract_text(file_path):
             text += item[1] + "\n"
 
     return text
-# =====================================================
-# GEMINI AI ANALYSIS
-# =====================================================
 
 def _extract_json_object(text: str) -> str:
     cleaned = text.strip()
