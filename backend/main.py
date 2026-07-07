@@ -252,14 +252,7 @@ def get_current_user(authorization: str = Header(None)):
 # HOME ROUTE
 # =====================================================
 
-@app.get("/")
-def home():
 
-    return{
-
-        "message":"Aarogya AI Backend Running"
-
-    }
 # =====================================================
 # SIGNUP ROUTE
 # =====================================================
