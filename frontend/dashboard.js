@@ -468,10 +468,10 @@ function uploadSelectedFile() {
     });
 
     try {
-        authenticatedFetch("http://127.0.0.1:8000/upload", {
-            method: "POST",
-            body: formData
-        })
+    authenticatedFetch("https://aarogya-ai-htpq.onrender.com/upload", {
+        method: "POST",
+        body: formData
+    })
             .then(async (response) => {
                 const data = await response.json();
 
@@ -568,18 +568,18 @@ async function translateText(text, targetLang) {
     };
 
     const response = await authenticatedFetch(
-        "http://127.0.0.1:8000/translate",
-        {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                text,
-                language: languageMap[targetLang] || "English"
-            })
-        }
-    );
+    "https://aarogya-ai-htpq.onrender.com/translate",
+    {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            text,
+            language: languageMap[targetLang] || "English"
+        })
+    }
+);
 
     const data = await response.json();
 
@@ -961,15 +961,15 @@ if (input) {
             addBotTyping();
 
             try {
-                        const response = await authenticatedFetch("http://127.0.0.1:8000/chat", {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-                    body: JSON.stringify({
-                        question: message
-                    })
-                });
+    const response = await authenticatedFetch("https://aarogya-ai-htpq.onrender.com/chat", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            question: message
+        })
+    });
 
                 const data = await response.json();
                 removeTyping();

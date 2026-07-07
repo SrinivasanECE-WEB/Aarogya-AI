@@ -43,17 +43,17 @@ if (signupForm) {
         showMessage("Creating your account...");
 
         try {
-            const response = await fetch("http://127.0.0.1:8000/signup", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    full_name: fullName,
-                    email: email,
-                    password: password
-                })
-            });
+            const response = await fetch("https://aarogya-ai-htpq.onrender.com/signup", {
+    method: "POST",
+    headers: {
+        "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+        full_name: fullName,
+        email: email,
+        password: password
+    })
+});
 
             const data = await response.json();
 

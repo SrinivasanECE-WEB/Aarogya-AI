@@ -154,7 +154,7 @@ async function uploadFile() {
 
         const response = await fetch(
 
-            "http://127.0.0.1:8000/upload",
+        "https://aarogya-ai-htpq.onrender.com/upload",
 
             {
 
@@ -303,8 +303,7 @@ chatBox.scrollTop=chatBox.scrollHeight;
 try{
 
 const response=await fetch(
-
-"http://127.0.0.1:8000/chat",
+"https://aarogya-ai-htpq.onrender.com/chat",
 
 {
 
