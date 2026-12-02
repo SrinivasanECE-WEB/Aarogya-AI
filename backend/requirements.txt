@@ -1,15 +1,22 @@
-fastapi
-uvicorn
-python-multipart
-python-dotenv
-pdfplumber
-easyocr
-google-generativeai
-Pillow
-opencv-python-headless
-numpy
-pydantic
-passlib[bcrypt]
-python-jose[cryptography]
-bcrypt
-PyJWT
+# Core Framework
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+python-multipart==0.0.20
+python-dotenv==1.1.0
+pydantic==2.10.4
+
+# Database (Neon PostgreSQL)
+psycopg2-binary==2.9.13
+
+# AI (Google Gemini)
+google-generativeai==0.8.6
+
+# Document Processing (Memory-Optimized for 512MB Free Tier)
+pdfplumber==0.11.6
+pypdfium2==5.10.1
+Pillow==11.1.0
+pytesseract==0.3.13
+
+# Authentication (Single clean JWT + Bcrypt stack)
+PyJWT==2.10.1
+bcrypt==4.3.0

@@ -43,7 +43,7 @@ if (signupForm) {
         showMessage("Creating your account...");
 
         try {
-            const response = await fetch("https://aarogya-ai-htpq.onrender.com/signup", {
+            const response = await fetch(`${API_BASE}/signup`, {
     method: "POST",
     headers: {
         "Content-Type": "application/json"

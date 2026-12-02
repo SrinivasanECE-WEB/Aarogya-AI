@@ -13,7 +13,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
     <script src="https://unpkg.com/lucide@latest"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 </head>
 
 <body>
@@ -33,6 +34,11 @@
             <li class="active" data-view="dashboard">
                 <i data-lucide="layout-dashboard"></i>
                 Dashboard
+            </li>
+
+            <li data-view="history">
+                <i data-lucide="folder-clock"></i>
+                Report History
             </li>
 
             <li id="chatMenu" data-view="chat">
@@ -67,6 +73,17 @@
     <!-- ================= Main Content ================= -->
 
     <main class="dashboardContent">
+
+        <!-- Mobile Quick Nav -->
+        <nav class="mobileNav" aria-label="Mobile Navigation">
+            <button type="button" class="mobileNavBtn active" data-view="dashboard">Dashboard</button>
+            <button type="button" class="mobileNavBtn" data-view="history">History</button>
+            <button type="button" class="mobileNavBtn" data-view="chat">AI Chat</button>
+            <button type="button" class="mobileNavBtn" data-view="translate">Translate</button>
+            <button type="button" class="mobileNavBtn" data-view="download">Download</button>
+            <button type="button" class="mobileNavBtn" data-view="settings">Settings</button>
+            <button type="button" class="mobileNavBtn uploadMobileBtn" data-view="upload">+ Upload</button>
+        </nav>
 
         <div class="uploadProgressCard" id="uploadProgressCard" aria-live="polite">
             <div class="uploadProgressGlow"></div>
@@ -104,22 +121,25 @@
 
                 <h1>AI Medical Analysis</h1>
 
-                <p id="welcomeMessage">Welcome back, Srinivasan 👋</p>
+                <p id="welcomeMessage">Welcome back 👋</p>
 
             </div>
 
-            <button class="primaryBtn" id="logoutBtn" style="margin-left: 12px; background: #333; box-shadow: none;">
+            <div class="topBarActions">
+                <button class="primaryBtn" id="topUploadBtn" type="button" style="padding: 12px 22px;">
+                    + Upload Report
+                </button>
+                <button class="primaryBtn" id="logoutBtn" type="button" style="background: #333; box-shadow: none; padding: 12px 22px;">
+                    Logout
+                </button>
+            </div>
 
-    Logout
-
-</button>
-
-<input
-    type="file"
-    id="fileInput"
-    accept=".pdf,.png,.jpg,.jpeg"
-    hidden
->
+            <input
+                type="file"
+                id="fileInput"
+                accept=".pdf,.png,.jpg,.jpeg"
+                hidden
+            >
 
         </header>
 
@@ -134,19 +154,17 @@
                 <h3>Health Score</h3>
 
                 <div class="circle" id="healthScoreValue">
-                    92
+                    --
                 </div>
 
-                <h2 id="healthScoreLabel">Excellent</h2>
+                <h2 id="healthScoreLabel">Loading...</h2>
 
                 <span class="riskBadge" id="riskBadge">
-                    Low Risk
+                    Checking Reports
                 </span>
 
                 <p class="scoreText" id="healthScoreText">
-                    Your overall health indicators are within the normal range.
-                    Continue maintaining a healthy lifestyle and attend regular
-                    medical checkups.
+                    Upload a medical report to see your AI health score, risk assessment, and personalized summary.
                 </p>
 
             </div>
@@ -158,65 +176,23 @@
                 <h3>AI Summary</h3>
 
                 <div class="summaryList" id="summaryList">
-
-                    <div class="summaryItem">
-                        ✅ Blood pressure is within the normal range.
+                    <div class="summaryItem" style="opacity:0.7;">
+                        📄 Upload your lab test, blood report, MRI, or prescription to view instant AI summaries.
                     </div>
-
-                    <div class="summaryItem">
-                        ✅ Blood glucose level appears stable.
-                    </div>
-
-                    <div class="summaryItem">
-                        ⚠ Mild Vitamin D deficiency detected.
-                    </div>
-
-                    <div class="summaryItem">
-                        💧 Increase daily water intake and maintain hydration.
-                    </div>
-
-                    <div class="summaryItem">
-                        🥗 Balanced nutrition and regular exercise are recommended.
-                    </div>
-
                 </div>
 
             </div>
-                        <!-- ================= Health Parameters ================= -->
+
+            <!-- ================= Health Parameters ================= -->
 
             <div class="card parameters" id="parametersCard">
 
                 <h3>Health Parameters</h3>
 
                 <div id="parametersList">
-                    <div class="parameter">
-                        <span>Blood Pressure</span>
-                        <span class="good">Normal</span>
-                    </div>
-
-                    <div class="parameter">
-                        <span>Blood Sugar</span>
-                        <span class="good">Normal</span>
-                    </div>
-
-                    <div class="parameter">
-                        <span>Heart Rate</span>
-                        <span class="good">72 BPM</span>
-                    </div>
-
-                    <div class="parameter">
-                        <span>Vitamin D</span>
-                        <span class="warning">Low</span>
-                    </div>
-
-                    <div class="parameter">
-                        <span>Cholesterol</span>
-                        <span class="good">Healthy</span>
-                    </div>
-
-                    <div class="parameter">
-                        <span>BMI</span>
-                        <span class="good">22.4</span>
+                    <div class="parameter" style="opacity:0.7;">
+                        <span>Awaiting medical report</span>
+                        <span class="good">Pending</span>
                     </div>
                 </div>
 
@@ -229,19 +205,7 @@
                 <h3>AI Recommendations</h3>
 
                 <ul id="recommendationsList">
-
-                    <li>Increase Vitamin D intake through food and sunlight.</li>
-
-                    <li>Drink at least 2.5 litres of water daily.</li>
-
-                    <li>Exercise for 30–45 minutes every day.</li>
-
-                    <li>Reduce processed foods and excess sugar.</li>
-
-                    <li>Sleep for 7–8 hours every night.</li>
-
-                    <li>Repeat your health checkup after 3 months.</li>
-
+                    <li style="opacity:0.7;">Upload a medical report to receive tailored guidance and next steps.</li>
                 </ul>
 
             </div>
@@ -265,27 +229,38 @@
 
                 <div class="chatMessages" id="chatMessages">
 
-                    <div class="botBubble">
-                        👋 Hello Srinivasan!
-                        <br><br>
-                        I have analyzed your medical report.
-                        Ask me anything regarding your health.
+                    <div class="botBubble" id="chatWelcomeBubble">
+                        👋 Hello! Upload a medical report or ask me anything regarding your latest report.
                     </div>
 
                 </div>
 
-                <div class="chatInputBox">
-
+                <div class="chatInput">
                     <input
                         id="messageInput"
                         type="text"
                         placeholder="Ask about your medical report..."
                     >
-
+                    <button id="sendChatBtn" type="button" aria-label="Send Message">
+                        <i data-lucide="send"></i>
+                    </button>
                 </div>
 
             </div>
 
+        </section>
+
+        <!-- ================= Report History Panel ================= -->
+
+        <section class="card contentPanel" id="historyPanel" style="display:none;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                <h3>Medical Report History</h3>
+                <span id="historyCountBadge" class="riskBadge">0 Reports</span>
+            </div>
+            <p class="downloadHint">View or manage your previously analyzed medical reports. Only you can access your records.</p>
+            <div class="historyList" id="historyList">
+                <p style="opacity:0.7; margin-top:12px;">Loading your saved reports...</p>
+            </div>
         </section>
 
         <section class="card contentPanel" id="translationPanel" style="display:none;">
@@ -298,8 +273,11 @@
                 <button class="translationBtn" data-lang="ml">Malayalam</button>
                 <button class="translationBtn" data-lang="kn">Kannada</button>
             </div>
+            <div style="margin: 14px 0 10px 0; display:flex; justify-content:flex-end;">
+                <button type="button" id="applyTranslationBtn" class="actionBtn" style="background:#ff1493; color:#fff; border:none; padding:8px 16px; border-radius:10px; font-size:13px; font-weight:600; cursor:pointer; width:auto; margin:0;">Apply to Dashboard</button>
+            </div>
             <div class="translationPreview" id="translationPreview">
-                Select a language to translate your AI summary, parameters, recommendations and chat answers.
+                Select a language to translate your AI summary, parameters, and recommendations.
             </div>
         </section>
 
@@ -314,7 +292,10 @@
                 <button type="button" class="downloadLanguageBtn" data-lang="ml">Malayalam</button>
                 <button type="button" class="downloadLanguageBtn" data-lang="kn">Kannada</button>
             </div>
-            <button type="button" class="actionBtn downloadPrimaryBtn" id="downloadPdfBtn">Download PDF</button>
+            <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:16px;">
+                <button type="button" class="actionBtn downloadPrimaryBtn" id="downloadPdfBtn" style="width:auto; margin:0;">Download PDF</button>
+                <button type="button" class="actionBtn" id="printReportBtn" style="background:#0f172a; color:#fff; border-radius:12px; padding:12px 20px; font-weight:600; cursor:pointer; width:auto; margin:0;">Print / Save PDF</button>
+            </div>
             <p class="downloadStatus" id="downloadStatus">Select a language to prepare your PDF.</p>
         </section>
 
@@ -322,20 +303,27 @@
             <h3>Settings</h3>
             <div class="settingsList">
                 <div class="settingsRow">
-                    <span>Profile Information</span>
+                    <span>Profile Name</span>
                     <strong id="settingsProfileName">Aarogya User</strong>
                 </div>
                 <div class="settingsRow">
-                    <span>Change Password</span>
-                    <strong>Secure</strong>
+                    <span>Account Email</span>
+                    <strong id="settingsProfileEmail">-</strong>
                 </div>
                 <div class="settingsRow">
-                    <span>Language Preference</span>
-                    <strong>English</strong>
+                    <span>Analyzed Reports</span>
+                    <strong id="settingsReportCount">0</strong>
                 </div>
                 <div class="settingsRow">
-                    <span>Notification Preference</span>
-                    <strong>Enabled</strong>
+                    <span>Appearance</span>
+                    <div style="display:flex; gap:8px;">
+                        <button type="button" class="themeOption translationBtn" data-theme="light">Light</button>
+                        <button type="button" class="themeOption translationBtn" data-theme="dark">Dark</button>
+                    </div>
+                </div>
+                <div class="settingsRow">
+                    <span>Security</span>
+                    <strong>JWT + Bcrypt Protected</strong>
                 </div>
             </div>
         </section>
@@ -346,21 +334,10 @@
 
 <script>
     lucide.createIcons();
-
-    // Scroll to AI Chat when sidebar menu is clicked
-    const chatMenu = document.getElementById("chatMenu");
-    const chatSection = document.getElementById("chat");
-
-    if (chatMenu && chatSection) {
-        chatMenu.addEventListener("click", () => {
-            chatSection.scrollIntoView({
-                behavior: "smooth",
-                block: "start"
-            });
-        });
-    }
 </script>
 
+<script src="env.js"></script>
+<script src="config.js"></script>
 <script src="dashboard.js"></script>
 
 </body>

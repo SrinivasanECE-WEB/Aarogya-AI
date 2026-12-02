@@ -125,7 +125,7 @@ document.getElementById("chatBtn").addEventListener("click", async () => {
     try {
 
         const response = await fetch(
-            "https://aarogya-ai-htpq.onrender.com/chat"
+            "https://aarogya-ai-htpq.onrender.com/chat",
             {
                 method: "POST",
                 headers: {

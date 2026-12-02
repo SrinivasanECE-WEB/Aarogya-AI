@@ -1563,3 +1563,138 @@ transform:translateY(0);
     word-break:break-word;
 
 }
+
+
+/* ==========================
+   DASHBOARD V2.1 ENHANCEMENTS
+   History, Mobile Nav, Contrast
+   ========================== */
+
+.topBarActions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.mobileNav {
+    display: none;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 8px 0 14px;
+    margin-bottom: 10px;
+}
+
+.mobileNavBtn {
+    border: 1px solid var(--border);
+    background: var(--surface-strong);
+    color: var(--text);
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.mobileNavBtn.active,
+.mobileNavBtn.uploadMobileBtn {
+    background: #ff1493;
+    color: #fff;
+    border-color: #ff1493;
+}
+
+@media (max-width: 900px) {
+    .mobileNav {
+        display: flex;
+    }
+}
+
+.historyList {
+    display: grid;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.historyItem {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 14px 16px;
+    border-radius: 16px;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+}
+
+.historyMeta h4 {
+    margin: 0 0 4px;
+    font-size: 16px;
+    color: var(--text);
+}
+
+.historyMeta p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.historyActions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.historyBtn {
+    border: none;
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    background: #ff1493;
+    color: #fff;
+}
+
+.historyDeleteBtn {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+.risk-low {
+    background: #dff8e5;
+    color: #15803d;
+}
+
+.risk-mod {
+    background: #fff4d6;
+    color: #b7791f;
+}
+
+.risk-high {
+    background: #ffe3e3;
+    color: #dc2626;
+}
+
+/* Dark mode contrast fixes */
+.card h3,
+.summaryItem,
+.parameter span:first-child,
+.recommendation li,
+.translationPreview,
+.botBubble,
+.botBubble p,
+.botBubble li,
+.botBubble strong {
+    color: var(--text);
+}
+
+body.dark-mode .circle {
+    background: var(--surface-strong);
+}
+
+body.dark-mode .chatInput input {
+    background: var(--surface-muted);
+    color: var(--text);
+}

@@ -154,7 +154,7 @@ async function uploadFile() {
 
         const response = await fetch(
 
-        "https://aarogya-ai-htpq.onrender.com/upload",
+        `${API_BASE}/upload`,
 
             {
 
@@ -303,7 +303,7 @@ chatBox.scrollTop=chatBox.scrollHeight;
 try{
 
 const response=await fetch(
-"https://aarogya-ai-htpq.onrender.com/chat",
+`${API_BASE}/chat`,
 
 {
 

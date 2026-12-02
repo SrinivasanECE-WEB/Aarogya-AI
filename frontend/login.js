@@ -26,7 +26,7 @@ function showMessage(message, isError = false) {
 function getRedirectTarget() {
     const params = new URLSearchParams(window.location.search);
     const redirect = params.get("redirect") || params.get("next");
-    return redirect || "index.html";
+    return redirect || "dashboard.html";
 }
 
 function hasValidSession() {
@@ -81,7 +81,7 @@ if (loginForm) {
         showMessage("Signing you in...");
 
         try {
-            const response = await fetch("https://aarogya-ai-htpq.onrender.com/login", {
+            const response = await fetch(`${API_BASE}/login`, {
     method: "POST",
     headers: {
         "Content-Type": "application/json"

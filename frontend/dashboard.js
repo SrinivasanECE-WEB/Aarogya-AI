@@ -1,10 +1,12 @@
-// ===============================
-// Aarogya AI Chat UI
-// ===============================
+// =======================================
+// Aarogya AI — Modern Dashboard Engine
+// =======================================
 
 const input = document.getElementById("messageInput");
+const sendChatBtn = document.getElementById("sendChatBtn");
 const chat = document.getElementById("chatMessages");
 const uploadBtn = document.getElementById("uploadBtn");
+const topUploadBtn = document.getElementById("topUploadBtn");
 const fileInput = document.getElementById("fileInput");
 const logoutBtn = document.getElementById("logoutBtn");
 const uploadProgressCard = document.getElementById("uploadProgressCard");
@@ -14,13 +16,33 @@ const uploadProgressIcon = document.getElementById("uploadProgressIcon");
 const uploadProgressSteps = document.getElementById("uploadProgressSteps");
 const dashboardGrid = document.getElementById("dashboardGrid");
 const translationPreview = document.getElementById("translationPreview");
+const applyTranslationBtn = document.getElementById("applyTranslationBtn");
 const downloadStatus = document.getElementById("downloadStatus");
 const downloadPdfBtn = document.getElementById("downloadPdfBtn");
+const printReportBtn = document.getElementById("printReportBtn");
 const settingsProfileName = document.getElementById("settingsProfileName");
-const userProfile = getAuthSession().user;
+const settingsProfileEmail = document.getElementById("settingsProfileEmail");
+const settingsReportCount = document.getElementById("settingsReportCount");
+const historyListEl = document.getElementById("historyList");
+const historyCountBadge = document.getElementById("historyCountBadge");
+
+// In-memory state for active report and translations
+let translationCache = {};
+let currentActiveAnalysis = null;
+let currentReportId = null;
+let userReportsList = [];
+
+// =======================================
+// Authentication & Session
+// =======================================
 
 function getAuthToken() {
-    return localStorage.getItem("access_token") || localStorage.getItem("token") || localStorage.getItem("authToken") || sessionStorage.getItem("access_token") || sessionStorage.getItem("token") || sessionStorage.getItem("authToken");
+    return (
+        localStorage.getItem("access_token") ||
+        localStorage.getItem("token") ||
+        sessionStorage.getItem("access_token") ||
+        sessionStorage.getItem("token")
+    );
 }
 
 function getAuthSession() {
@@ -37,10 +59,7 @@ function getAuthSession() {
         }
     }
 
-    return {
-        token,
-        user
-    };
+    return { token, user };
 }
 
 function clearAuthSession() {
@@ -49,26 +68,7 @@ function clearAuthSession() {
     localStorage.removeItem("authToken");
     localStorage.removeItem("user");
     localStorage.removeItem("analysis");
-    sessionStorage.removeItem("access_token");
-    sessionStorage.removeItem("token");
-    sessionStorage.removeItem("authToken");
-    sessionStorage.removeItem("user");
-    sessionStorage.removeItem("analysis");
-}
-
-function applyTheme(theme) {
-    const selectedTheme = theme === "dark" ? "dark" : "light";
-    document.body.classList.toggle("dark-mode", selectedTheme === "dark");
-    localStorage.setItem("dashboardTheme", selectedTheme);
-
-    document.querySelectorAll(".themeOption").forEach((button) => {
-        button.classList.toggle("active", button.getAttribute("data-theme") === selectedTheme);
-    });
-}
-
-function initTheme() {
-    const storedTheme = localStorage.getItem("dashboardTheme") || "light";
-    applyTheme(storedTheme);
+    sessionStorage.clear();
 }
 
 function redirectToLogin(message = "Session expired. Please login again.") {
@@ -79,12 +79,10 @@ function redirectToLogin(message = "Session expired. Please login again.") {
 
 function requireAuth() {
     const { token } = getAuthSession();
-
     if (!token) {
         redirectToLogin("Session expired. Please login again.");
         return false;
     }
-
     return true;
 }
 
@@ -96,7 +94,8 @@ function getAuthHeaders(extraHeaders = {}) {
     };
 }
 
-async function authenticatedFetch(url, options = {}) {
+async function authenticatedFetch(endpoint, options = {}) {
+    const url = endpoint.startsWith("http") ? endpoint : `${API_BASE}${endpoint}`;
     const response = await fetch(url, {
         ...options,
         headers: getAuthHeaders(options.headers || {})
@@ -115,20 +114,39 @@ if (!requireAuth()) {
     throw new Error("Authentication required");
 }
 
-function getStoredAnalysis() {
-    const raw = localStorage.getItem("analysis");
+// =======================================
+// Theme & UI Helpers
+// =======================================
 
-    if (!raw) return null;
-
-    try {
-        return JSON.parse(raw);
-    } catch (error) {
-        console.error("Invalid analysis data in localStorage", error);
-        return null;
-    }
+function applyTheme(theme) {
+    const selectedTheme = theme === "dark" ? "dark" : "light";
+    document.body.classList.toggle("dark-mode", selectedTheme === "dark");
+    localStorage.setItem("dashboardTheme", selectedTheme);
+    document.querySelectorAll(".themeOption").forEach((btn) => {
+        btn.classList.toggle("active", btn.getAttribute("data-theme") === selectedTheme);
+    });
 }
 
-function getHealthLabel(score, riskLevel) {
+function initTheme() {
+    const storedTheme = localStorage.getItem("dashboardTheme") || "light";
+    applyTheme(storedTheme);
+}
+
+function updateText(id, value) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = value;
+}
+
+function escapeHtml(text) {
+    return String(text ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
+
+function getHealthLabel(score) {
     if (score >= 85) return "Excellent";
     if (score >= 70) return "Good";
     if (score >= 50) return "Fair";
@@ -137,105 +155,146 @@ function getHealthLabel(score, riskLevel) {
 
 function getRiskText(riskLevel) {
     if (!riskLevel) return "Moderate Risk";
-    return `${riskLevel} Risk`;
+    return riskLevel.toLowerCase().includes("risk") ? riskLevel : `${riskLevel} Risk`;
 }
 
-function updateText(id, value) {
-    const element = document.getElementById(id);
-
-    if (element) {
-        element.textContent = value;
+function getStoredAnalysis() {
+    if (currentActiveAnalysis) return currentActiveAnalysis;
+    const raw = localStorage.getItem("analysis");
+    if (!raw) return null;
+    try {
+        currentActiveAnalysis = JSON.parse(raw);
+        return currentActiveAnalysis;
+    } catch (e) {
+        return null;
     }
 }
+
+function resetTranslationCache() {
+    translationCache = {};
+}
+
+function updateUserProfileDisplay(user, reportCount = null) {
+    const name = user?.full_name || "Patient";
+    updateText("welcomeMessage", `Welcome back, ${name} 👋`);
+    if (settingsProfileName) settingsProfileName.textContent = name;
+    if (settingsProfileEmail) settingsProfileEmail.textContent = user?.email || "-";
+    if (reportCount !== null && settingsReportCount) {
+        settingsReportCount.textContent = String(reportCount);
+    }
+    const welcomeBubble = document.getElementById("chatWelcomeBubble");
+    if (welcomeBubble) {
+        welcomeBubble.textContent = currentActiveAnalysis
+            ? `👋 Hello ${name}! I have analyzed your medical report. Ask me anything about your results.`
+            : `👋 Hello ${name}! Upload a medical report to get started, or ask me a general health question.`;
+    }
+}
+
+// =======================================
+// Render Dashboard Analysis
+// =======================================
 
 function renderDashboardAnalysis(analysis) {
-    if (!analysis) return;
-
-    const reportType = analysis.report_type || "Medical Report";
-    const reportLabel = reportType;
-    const cardTitle = document.querySelector(".healthScore h3");
-    if (cardTitle) {
-        cardTitle.textContent = `${reportLabel} Overview`;
+    if (!analysis) {
+        renderEmptyState();
+        return;
     }
 
-    const score = Number(analysis.health_score ?? 0);
+    currentActiveAnalysis = analysis;
+
+    const reportType = analysis.report_type || "Medical Report";
+    const cardTitle = document.querySelector(".healthScore h3");
+    if (cardTitle) {
+        cardTitle.textContent = `${reportType} Overview`;
+    }
+
+    const score = Number(analysis.health_score ?? 75);
     const riskLevel = analysis.risk_level || "Moderate";
-    const scoreLabel = getHealthLabel(score, riskLevel);
+    const scoreLabel = getHealthLabel(score);
     const riskText = getRiskText(riskLevel);
 
-    updateText("healthScoreValue", Number.isFinite(score) ? score : 0);
+    updateText("healthScoreValue", Number.isFinite(score) ? score : "--");
     updateText("healthScoreLabel", scoreLabel);
     updateText("riskBadge", riskText);
 
-    const currentUser = getAuthSession().user;
-    const summaryText = Array.isArray(analysis.summary) && analysis.summary[0]
-        ? analysis.summary[0]
-        : "Your medical report has been analyzed successfully.";
-
-    updateText("healthScoreText", summaryText);
-    updateText("welcomeMessage", `Welcome back, ${currentUser?.full_name || userProfile?.full_name || "Srinivasan"} 👋`);
-    if (settingsProfileName) {
-        settingsProfileName.textContent = currentUser?.full_name || userProfile?.full_name || "Aarogya User";
+    const badge = document.getElementById("riskBadge");
+    if (badge) {
+        badge.className = "riskBadge";
+        const rLower = riskLevel.toLowerCase();
+        if (rLower.includes("low") || rLower.includes("குறை") || rLower.includes("कम")) {
+            badge.classList.add("risk-low");
+        } else if (rLower.includes("high") || rLower.includes("அதிக") || rLower.includes("उच्च")) {
+            badge.classList.add("risk-high");
+        } else {
+            badge.classList.add("risk-mod");
+        }
     }
 
+    const summaryItems = Array.isArray(analysis.summary) ? analysis.summary : [];
+    const leadSummary = summaryItems[0] || "Your medical report has been analyzed successfully.";
+    updateText("healthScoreText", leadSummary);
+
+    updateUserProfileDisplay(getAuthSession().user);
+
+    // AI Summary List
     const summaryList = document.getElementById("summaryList");
     if (summaryList) {
         summaryList.innerHTML = "";
-
-        const items = Array.isArray(analysis.summary) ? analysis.summary : [];
-        items.forEach((item) => {
-            const summaryItem = document.createElement("div");
-            summaryItem.className = "summaryItem";
-            summaryItem.textContent = item;
-            summaryList.appendChild(summaryItem);
+        summaryItems.forEach((item) => {
+            const div = document.createElement("div");
+            div.className = "summaryItem";
+            div.textContent = item;
+            summaryList.appendChild(div);
         });
+        if (analysis.disclaimer) {
+            const disc = document.createElement("div");
+            disc.className = "summaryItem";
+            disc.style.fontSize = "12px";
+            disc.style.opacity = "0.8";
+            disc.textContent = `ℹ️ ${analysis.disclaimer}`;
+            summaryList.appendChild(disc);
+        }
     }
 
+    // Parameters List
     const parametersList = document.getElementById("parametersList");
     if (parametersList) {
         parametersList.innerHTML = "";
-
         const parameters = Array.isArray(analysis.parameters) ? analysis.parameters : [];
-        parameters.forEach((parameter) => {
+        parameters.forEach((param) => {
             const row = document.createElement("div");
             row.className = "parameter";
 
             const name = document.createElement("span");
-            name.textContent = parameter.name || "Finding";
+            name.textContent = param.name || "Finding";
 
-            const value = document.createElement("span");
-            value.className = "good";
-            value.textContent = parameter.status || "Reviewed";
+            const status = document.createElement("span");
+            const st = (param.status || "Normal").toLowerCase();
+            if (st.includes("high") || st.includes("critical") || st.includes("abnormal") || st.includes("elevated")) {
+                status.className = "danger";
+            } else if (st.includes("low") || st.includes("defic") || st.includes("borderline") || st.includes("review")) {
+                status.className = "warning";
+            } else {
+                status.className = "good";
+            }
+            status.textContent = param.status || "Normal";
 
             row.appendChild(name);
-            row.appendChild(value);
+            row.appendChild(status);
             parametersList.appendChild(row);
         });
     }
 
+    // Recommendations List
     const recommendationsList = document.getElementById("recommendationsList");
     if (recommendationsList) {
         recommendationsList.innerHTML = "";
-
         const recommendations = Array.isArray(analysis.recommendations) ? analysis.recommendations : [];
-        recommendations.forEach((recommendation) => {
-            const item = document.createElement("li");
-            item.textContent = recommendation;
-            recommendationsList.appendChild(item);
+        recommendations.forEach((rec) => {
+            const li = document.createElement("li");
+            li.textContent = rec;
+            recommendationsList.appendChild(li);
         });
-    }
-
-    if (chat) {
-        const welcomeBubble = chat.querySelector(".botBubble");
-
-        if (welcomeBubble) {
-            welcomeBubble.innerHTML = formatBotMessageContent("Report analyzed successfully.\n\nAsk me anything about your report.");
-        } else {
-            const bubble = document.createElement("div");
-            bubble.className = "botBubble";
-            bubble.innerHTML = formatBotMessageContent("Report analyzed successfully.\n\nAsk me anything about your report.");
-            chat.insertBefore(bubble, chat.firstChild);
-        }
     }
 
     if (typeof lucide !== "undefined") {
@@ -243,194 +302,337 @@ function renderDashboardAnalysis(analysis) {
     }
 }
 
+function renderEmptyState() {
+    currentActiveAnalysis = null;
+    currentReportId = null;
+
+    const cardTitle = document.querySelector(".healthScore h3");
+    if (cardTitle) cardTitle.textContent = "Health Score";
+
+    updateUserProfileDisplay(getAuthSession().user);
+    updateText("healthScoreValue", "--");
+    updateText("healthScoreLabel", "No Report Analyzed");
+    updateText("riskBadge", "Awaiting Upload");
+    const badge = document.getElementById("riskBadge");
+    if (badge) badge.className = "riskBadge";
+
+    updateText(
+        "healthScoreText",
+        "Click 'Analyze New Report' in the sidebar or upload a medical PDF/image to get instant AI-powered health insights."
+    );
+
+    const summaryList = document.getElementById("summaryList");
+    if (summaryList) {
+        summaryList.innerHTML = `
+            <div class="summaryItem" style="opacity: 0.7;">
+                📄 Upload your lab test, blood report, MRI, or prescription to view instant AI summaries.
+            </div>
+            <div class="summaryItem" style="opacity: 0.7;">
+                🔍 Our AI extracts key findings and explains medical terminology in plain language.
+            </div>
+        `;
+    }
+
+    const parametersList = document.getElementById("parametersList");
+    if (parametersList) {
+        parametersList.innerHTML = `
+            <div class="parameter" style="opacity:0.7;">
+                <span>Parameters awaiting report</span>
+                <span class="good">Pending</span>
+            </div>
+        `;
+    }
+
+    const recommendationsList = document.getElementById("recommendationsList");
+    if (recommendationsList) {
+        recommendationsList.innerHTML = `
+            <li style="opacity:0.7;">Upload a medical report to receive tailored lifestyle recommendations.</li>
+            <li style="opacity:0.7;">Consult your doctor for any urgent symptoms or health questions.</li>
+        `;
+    }
+}
+
+// =======================================
+// Report History & Management
+// =======================================
+
+function renderHistoryPanel(reports) {
+    userReportsList = Array.isArray(reports) ? reports : [];
+    if (historyCountBadge) {
+        historyCountBadge.textContent = `${userReportsList.length} ${userReportsList.length === 1 ? "Report" : "Reports"}`;
+    }
+    if (settingsReportCount) {
+        settingsReportCount.textContent = String(userReportsList.length);
+    }
+
+    if (!historyListEl) return;
+
+    if (!userReportsList.length) {
+        historyListEl.innerHTML = `<p style="opacity:0.7; margin-top:12px;">No saved reports yet. Upload your first medical report to build your health history.</p>`;
+        return;
+    }
+
+    historyListEl.innerHTML = "";
+    userReportsList.forEach((rep) => {
+        const item = document.createElement("div");
+        item.className = "historyItem";
+
+        const meta = document.createElement("div");
+        meta.className = "historyMeta";
+
+        const title = document.createElement("h4");
+        title.textContent = `${rep.report_type || "Medical Report"} — ${rep.filename}`;
+
+        const sub = document.createElement("p");
+        const dateStr = rep.created_at ? new Date(rep.created_at).toLocaleString() : "Saved";
+        sub.textContent = `Score: ${rep.health_score ?? "--"} | Risk: ${rep.risk_level || "Moderate"} | ${dateStr}`;
+
+        meta.appendChild(title);
+        meta.appendChild(sub);
+
+        const actions = document.createElement("div");
+        actions.className = "historyActions";
+
+        const viewBtn = document.createElement("button");
+        viewBtn.type = "button";
+        viewBtn.className = "historyBtn";
+        viewBtn.textContent = "Open Report";
+        viewBtn.addEventListener("click", () => loadReportById(rep.id));
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "historyBtn historyDeleteBtn";
+        delBtn.textContent = "Delete";
+        delBtn.addEventListener("click", () => deleteReportById(rep.id));
+
+        actions.appendChild(viewBtn);
+        actions.appendChild(delBtn);
+
+        item.appendChild(meta);
+        item.appendChild(actions);
+        historyListEl.appendChild(item);
+    });
+}
+
+async function fetchReportsHistory() {
+    try {
+        const res = await authenticatedFetch("/reports");
+        const data = await res.json();
+        if (res.ok && data.status === "success") {
+            renderHistoryPanel(data.reports);
+        }
+    } catch (err) {
+        console.warn("Unable to load report history:", err);
+    }
+}
+
+async function loadReportById(reportId) {
+    try {
+        const res = await authenticatedFetch(`/reports/${reportId}`);
+        const data = await res.json();
+        if (res.ok && data.status === "success" && data.report?.analysis) {
+            currentReportId = data.report.id;
+            resetTranslationCache();
+            localStorage.setItem("analysis", JSON.stringify(data.report.analysis));
+            renderDashboardAnalysis(data.report.analysis);
+            switchView("dashboard");
+        } else {
+            alert(data.detail || "Unable to open report.");
+        }
+    } catch (err) {
+        alert(err.message || "Error loading report.");
+    }
+}
+
+async function deleteReportById(reportId) {
+    if (!confirm("Delete this report from your history? This cannot be undone.")) return;
+    try {
+        const res = await authenticatedFetch(`/reports/${reportId}`, { method: "DELETE" });
+        const data = await res.json();
+        if (res.ok && data.status === "success") {
+            if (currentReportId === reportId) {
+                localStorage.removeItem("analysis");
+                resetTranslationCache();
+                await loadInitialDashboardData();
+            } else {
+                await fetchReportsHistory();
+            }
+        } else {
+            alert(data.detail || "Failed to delete report.");
+        }
+    } catch (err) {
+        alert(err.message || "Failed to delete report.");
+    }
+}
+
+// =======================================
+// Initial Load: Fetch from DB
+// =======================================
+
+async function loadInitialDashboardData() {
+    const currentUser = getAuthSession().user;
+    updateUserProfileDisplay(currentUser);
+
+    try {
+        const response = await authenticatedFetch("/dashboard");
+        const data = await response.json();
+
+        if (data.status === "success") {
+            if (data.user) {
+                localStorage.setItem("user", JSON.stringify(data.user));
+                sessionStorage.setItem("user", JSON.stringify(data.user));
+            }
+            updateUserProfileDisplay(data.user || currentUser, data.report_count ?? 0);
+            renderHistoryPanel(data.reports || []);
+
+            if (data.latest_report?.analysis) {
+                currentReportId = data.latest_report.id || null;
+                resetTranslationCache();
+                localStorage.setItem("analysis", JSON.stringify(data.latest_report.analysis));
+                renderDashboardAnalysis(data.latest_report.analysis);
+            } else {
+                localStorage.removeItem("analysis");
+                resetTranslationCache();
+                renderEmptyState();
+            }
+            return;
+        }
+    } catch (err) {
+        console.warn("Could not fetch remote dashboard, trying local cache:", err);
+    }
+
+    const localAnalysis = getStoredAnalysis();
+    if (localAnalysis) {
+        renderDashboardAnalysis(localAnalysis);
+    } else {
+        renderEmptyState();
+    }
+}
+
+// =======================================
+// Chat Interface
+// =======================================
+
 function addUserMessage(message) {
     if (!chat) return;
-
     const wrapper = document.createElement("div");
     wrapper.className = "userMessage";
-
     wrapper.innerHTML = `
-        <div class="userBubble">
-            ${message}
-        </div>
-
-        <div class="userAvatar">
-            <i data-lucide="user"></i>
-        </div>
+        <div class="userBubble">${escapeHtml(message)}</div>
+        <div class="userAvatar"><i data-lucide="user"></i></div>
     `;
-
     chat.appendChild(wrapper);
-    lucide.createIcons();
+    if (typeof lucide !== "undefined") lucide.createIcons();
     chat.scrollTop = chat.scrollHeight;
 }
 
 function addBotTyping() {
     if (!chat) return;
-
     const typing = document.createElement("div");
     typing.className = "typingBubble";
     typing.id = "typingBubble";
-    typing.innerHTML = `
-        <span></span>
-        <span></span>
-        <span></span>
-    `;
-
+    typing.innerHTML = `<span></span><span></span><span></span>`;
     chat.appendChild(typing);
     chat.scrollTop = chat.scrollHeight;
 }
 
 function removeTyping() {
     const typing = document.getElementById("typingBubble");
-
-    if (typing) {
-        typing.remove();
-    }
+    if (typing) typing.remove();
 }
 
-function escapeHtml(text) {
-    return String(text)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;");
-}
-
-function splitReadableSections(text) {
-    const sentences = text.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [text];
-    const chunks = [];
-    let current = "";
-
-    sentences.forEach((sentence) => {
-        const trimmed = sentence.trim();
-        if (!trimmed) return;
-
-        if (current && current.split(" ").length + trimmed.split(" ").length > 24) {
-            chunks.push(current.trim());
-            current = trimmed;
-        } else {
-            current = current ? `${current} ${trimmed}` : trimmed;
-        }
-    });
-
-    if (current) {
-        chunks.push(current.trim());
-    }
-
-    return chunks;
-}
-
-function formatBotMessageContent(message) {
-    const normalized = String(message || "")
-        .replace(/\r\n/g, "\n")
-        .trim();
-
-    if (!normalized) {
-        return "<p>I'm here to help.</p>";
-    }
-
-    const blocks = normalized
-        .split(/\n{2,}/)
-        .map((block) => block.trim())
-        .filter(Boolean);
-
-    const parts = blocks.map((block) => {
-        const lines = block
-            .split("\n")
-            .map((line) => line.trim())
-            .filter(Boolean);
-
-        if (lines.length && lines.every((line) => /^[-*•]\s+/.test(line))) {
-            const items = lines.map((line) => line.replace(/^[-*•]\s+/, ""));
-            return `<ul>${items.map((item) => `<li>${item}</li>`).join("")}</ul>`;
-        }
-
-        const sections = [];
-        let paragraphBuffer = [];
-        let bulletBuffer = [];
-
-        const flushParagraph = () => {
-            if (!paragraphBuffer.length) return;
-            const text = paragraphBuffer.join(" ").trim();
-            if (text) {
-                sections.push(...splitReadableSections(text).map((chunk) => `<p>${chunk}</p>`));
-            }
-            paragraphBuffer = [];
-        };
-
-        const flushList = () => {
-            if (!bulletBuffer.length) return;
-            sections.push(`<ul>${bulletBuffer.map((item) => `<li>${item}</li>`).join("")}</ul>`);
-            bulletBuffer = [];
-        };
-
-        lines.forEach((line) => {
-            if (/^[-*•]\s+/.test(line)) {
-                flushParagraph();
-                bulletBuffer.push(line.replace(/^[-*•]\s+/, ""));
-            } else {
-                flushList();
-                paragraphBuffer.push(line);
-            }
-        });
-
-        flushParagraph();
-        flushList();
-
-        return sections.join("");
-    });
-
-    return parts.join("").replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+function formatBotMessage(text) {
+    if (!text) return "<p>I'm here to help.</p>";
+    const safe = escapeHtml(text);
+    return safe
+        .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+        .replace(/^(?:[-*•])\s+(.*)$/gm, "<li>$1</li>")
+        .replace(/(<li>[\s\S]*<\/li>)/, "<ul>$1</ul>")
+        .replace(/\n\n/g, "</p><p>")
+        .replace(/\n/g, "<br>");
 }
 
 function addBotMessage(message) {
     if (!chat) return;
-
     const bubble = document.createElement("div");
     bubble.className = "botBubble";
-    bubble.innerHTML = formatBotMessageContent(message);
-
+    bubble.innerHTML = formatBotMessage(message);
     chat.appendChild(bubble);
     chat.scrollTop = chat.scrollHeight;
 }
 
+async function handleSendMessage() {
+    if (!input) return;
+    const message = input.value.trim();
+    if (!message) return;
+
+    if (!requireAuth()) return;
+
+    addUserMessage(message);
+    input.value = "";
+    addBotTyping();
+
+    try {
+        const response = await authenticatedFetch("/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                question: message,
+                ...(currentReportId ? { report_id: currentReportId } : {})
+            })
+        });
+        const data = await response.json();
+        removeTyping();
+        addBotMessage(data.answer || data.detail || "I received your question.");
+    } catch (error) {
+        removeTyping();
+        addBotMessage(error.message || "Unable to connect to Aarogya AI assistant.");
+    }
+}
+
+if (input) {
+    input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault();
+            handleSendMessage();
+        }
+    });
+}
+
+if (sendChatBtn) {
+    sendChatBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        handleSendMessage();
+    });
+}
+
+// =======================================
+// Report Upload & OCR
+// =======================================
+
 function showUploadProgress(step, percent, label, icon) {
     if (!uploadProgressCard || !uploadProgressFill || !uploadProgressLabel || !uploadProgressIcon) return;
-
-    const normalizedPercent = Math.min(100, Math.max(0, Number(percent) || 0));
+    const normalized = Math.min(100, Math.max(0, Number(percent) || 0));
 
     uploadProgressCard.style.display = "block";
     uploadProgressCard.classList.add("visible");
-    uploadProgressCard.classList.toggle("is-complete", icon === "✅");
-    uploadProgressCard.classList.toggle("is-uploading", icon !== "✅");
-
-    requestAnimationFrame(() => {
-        uploadProgressFill.style.transition = "width 650ms cubic-bezier(.22,1,.36,1)";
-        uploadProgressFill.style.width = `${normalizedPercent}%`;
-    });
-
+    uploadProgressFill.style.width = `${normalized}%`;
     uploadProgressLabel.textContent = label;
     uploadProgressIcon.textContent = icon;
-    uploadProgressIcon.classList.toggle("spinning", normalizedPercent < 100 && icon !== "✅");
-    uploadProgressIcon.classList.toggle("complete", icon === "✅");
 
-    const percentIndicator = document.getElementById("uploadProgressPercent");
-    if (percentIndicator) {
-        percentIndicator.textContent = `${Math.round(normalizedPercent)}%`;
-    }
+    const percentEl = document.getElementById("uploadProgressPercent");
+    if (percentEl) percentEl.textContent = `${Math.round(normalized)}%`;
 
     if (uploadProgressSteps) {
-        Array.from(uploadProgressSteps.querySelectorAll("span")).forEach((item, index) => {
-            item.classList.toggle("active", index === step);
+        Array.from(uploadProgressSteps.querySelectorAll("span")).forEach((item, idx) => {
+            item.classList.toggle("active", idx <= step);
         });
     }
 }
 
 function hideUploadProgress() {
     if (!uploadProgressCard) return;
-
     uploadProgressCard.classList.remove("visible");
-    uploadProgressCard.classList.remove("is-complete");
-    uploadProgressCard.classList.add("is-uploading");
     setTimeout(() => {
         uploadProgressCard.style.display = "none";
     }, 400);
@@ -438,17 +640,17 @@ function hideUploadProgress() {
 
 function openReportPicker() {
     if (!fileInput) return;
-
     fileInput.value = "";
     fileInput.click();
 }
 
-function uploadSelectedFile() {
+async function uploadSelectedFile() {
     if (!requireAuth()) return;
-
     const file = fileInput?.files?.[0];
+    if (!file) return;
 
-    if (!file) {
+    if (file.size > 10 * 1024 * 1024) {
+        alert("File size exceeds 10MB limit. Please upload a smaller file.");
         return;
     }
 
@@ -456,55 +658,401 @@ function uploadSelectedFile() {
     formData.append("file", file);
 
     const progressSteps = [
-        { step: 0, percent: 18, label: "Uploading Report...", icon: "📄" },
-        { step: 1, percent: 36, label: "Reading Report...", icon: "📖" },
-        { step: 2, percent: 54, label: "Extracting Text...", icon: "🔍" },
-        { step: 3, percent: 78, label: "AI Analyzing...", icon: "🧠" },
-        { step: 4, percent: 100, label: "Generating Dashboard...", icon: "📊" }
+        { step: 0, percent: 20, label: "Uploading Medical Report...", icon: "📄" },
+        { step: 1, percent: 45, label: "Extracting Clinical Data (PDF/OCR)...", icon: "🔍" },
+        { step: 2, percent: 75, label: "Gemini AI Analyzing Findings...", icon: "🧠" },
+        { step: 3, percent: 95, label: "Generating Health Dashboard...", icon: "📊" }
     ];
 
-    progressSteps.forEach((item, index) => {
-        setTimeout(() => showUploadProgress(item.step, item.percent, item.label, item.icon), index * 700);
-    });
+    let stepIdx = 0;
+    showUploadProgress(0, 15, "Uploading Medical Report...", "📄");
+    const interval = setInterval(() => {
+        if (stepIdx < progressSteps.length) {
+            const s = progressSteps[stepIdx++];
+            showUploadProgress(s.step, s.percent, s.label, s.icon);
+        }
+    }, 900);
 
     try {
-    authenticatedFetch("https://aarogya-ai-htpq.onrender.com/upload", {
-        method: "POST",
-        body: formData
-    })
-            .then(async (response) => {
-                const data = await response.json();
+        const response = await authenticatedFetch("/upload", {
+            method: "POST",
+            body: formData
+        });
 
-                if (data.status === "success") {
-                    showUploadProgress(4, 100, "Completed Successfully", "✅");
-                    localStorage.setItem("analysis", JSON.stringify(data.analysis));
-                    renderDashboardAnalysis(data.analysis);
-                    addBotMessage("Report analyzed successfully.\n\nAsk me anything about your report.");
-                    setTimeout(hideUploadProgress, 1100);
-                } else {
-                    hideUploadProgress();
-                    addBotMessage(data.message || "Unable to analyze the report.");
-                }
-            })
-            .catch((error) => {
-                hideUploadProgress();
-                addBotMessage(error.message || "Unable to connect to server.");
-            });
-    } catch (error) {
+        clearInterval(interval);
+        const data = await response.json();
+
+        if (response.ok && data.status === "success") {
+            showUploadProgress(4, 100, "Analysis Complete!", "✅");
+            currentReportId = data.report_id || null;
+            resetTranslationCache();
+            localStorage.setItem("analysis", JSON.stringify(data.analysis));
+            renderDashboardAnalysis(data.analysis);
+            fetchReportsHistory();
+            addBotMessage(`Your report (${file.name}) was analyzed successfully! Feel free to ask me any questions about your results.`);
+            setTimeout(hideUploadProgress, 1200);
+        } else {
+            hideUploadProgress();
+            alert(data.detail || data.message || "Failed to analyze report.");
+        }
+    } catch (err) {
+        clearInterval(interval);
         hideUploadProgress();
-        addBotMessage(error.message || "Unable to connect to server.");
+        alert(err.message || "Unable to upload report.");
     }
 }
 
-function switchView(view) {
-    const menuItems = document.querySelectorAll(".sidebar li");
+// =======================================
+// Multilingual Translation Engine
+// =======================================
 
-    menuItems.forEach((item) => item.classList.toggle("active", item.getAttribute("data-view") === view));
+const LANG_NAMES = {
+    en: "English",
+    ta: "Tamil (தமிழ்)",
+    hi: "Hindi (हिन्दी)",
+    te: "Telugu (తెలుగు)",
+    ml: "Malayalam (മലയാളം)",
+    kn: "Kannada (ಕನ್ನಡ)"
+};
+
+async function getOrFetchTranslation(targetLang) {
+    const analysis = getStoredAnalysis();
+    if (!analysis) return null;
+
+    if (targetLang === "en") return analysis;
+    if (translationCache[targetLang]) return translationCache[targetLang];
+
+    const langName = LANG_NAMES[targetLang] ? LANG_NAMES[targetLang].split(" ")[0] : targetLang;
+
+    const response = await authenticatedFetch("/translate-report", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            analysis: analysis,
+            language: langName
+        })
+    });
+
+    const data = await response.json();
+    if (data.status === "success" && data.analysis) {
+        translationCache[targetLang] = data.analysis;
+        return data.analysis;
+    }
+    throw new Error(data.message || "Translation failed");
+}
+
+async function handleTranslateTab(lang) {
+    if (!translationPreview) return;
+    const analysis = getStoredAnalysis();
+    if (!analysis) {
+        translationPreview.innerHTML = "<p>Please upload a medical report first to view translations.</p>";
+        return;
+    }
+
+    translationPreview.innerHTML = `<p>⏳ Translating report into ${escapeHtml(LANG_NAMES[lang] || lang)}... Please wait a moment.</p>`;
+
+    try {
+        const translated = await getOrFetchTranslation(lang);
+        renderTranslationPreview(translated, lang);
+    } catch (err) {
+        translationPreview.innerHTML = `<p style="color:#dc2626;">❌ Translation error: ${escapeHtml(err.message)}. Please try again.</p>`;
+    }
+}
+
+function renderTranslationPreview(tAnalysis, lang) {
+    if (!translationPreview || !tAnalysis) return;
+
+    let html = `<div style="line-height:1.6;">`;
+    html += `<h4 style="color:#ff1493; margin-bottom:8px;">${escapeHtml(tAnalysis.report_type || "Medical Report")} (${escapeHtml(LANG_NAMES[lang] || lang)})</h4>`;
+    html += `<p><strong>Health Score:</strong> ${escapeHtml(tAnalysis.health_score)} | <strong>Risk Level:</strong> ${escapeHtml(tAnalysis.risk_level)}</p>`;
+
+    html += `<h5 style="margin-top:14px;">Summary:</h5><ul>`;
+    (tAnalysis.summary || []).forEach((s) => {
+        html += `<li>${escapeHtml(s)}</li>`;
+    });
+    html += `</ul>`;
+
+    html += `<h5 style="margin-top:14px;">Parameters:</h5><ul>`;
+    (tAnalysis.parameters || []).forEach((p) => {
+        html += `<li><strong>${escapeHtml(p.name)}:</strong> ${escapeHtml(p.status)}</li>`;
+    });
+    html += `</ul>`;
+
+    html += `<h5 style="margin-top:14px;">Recommendations:</h5><ul>`;
+    (tAnalysis.recommendations || []).forEach((r) => {
+        html += `<li>${escapeHtml(r)}</li>`;
+    });
+    html += `</ul></div>`;
+
+    translationPreview.innerHTML = html;
+}
+
+if (applyTranslationBtn) {
+    applyTranslationBtn.addEventListener("click", () => {
+        const activeBtn = document.querySelector(".translationBtn.active");
+        const lang = activeBtn?.getAttribute("data-lang") || "en";
+        const target = lang === "en" ? getStoredAnalysis() : translationCache[lang];
+        if (target) {
+            renderDashboardAnalysis(target);
+            switchView("dashboard");
+        } else {
+            alert("Please select a language to translate the report first.");
+        }
+    });
+}
+
+// =======================================
+// Professional PDF Report Generator
+// =======================================
+
+function createReportDOMForPDF(reportData, lang) {
+    const user = getAuthSession().user;
+    const patientName = escapeHtml(user?.full_name || "Patient");
+    const reportDate = escapeHtml(
+        new Date().toLocaleDateString("en-IN", {
+            day: "numeric",
+            month: "long",
+            year: "numeric"
+        })
+    );
+
+    const container = document.createElement("div");
+    container.id = "aarogya-pdf-container";
+    container.style.cssText = `
+        font-family: 'Poppins', 'Segoe UI', Arial, sans-serif;
+        background: #ffffff;
+        color: #1e293b;
+        padding: 32px 36px;
+        width: 750px;
+        margin: 0 auto;
+        line-height: 1.5;
+    `;
+
+    const riskColor = (reportData.risk_level || "").toLowerCase().includes("high")
+        ? "#dc2626"
+        : (reportData.risk_level || "").toLowerCase().includes("low")
+            ? "#16a34a"
+            : "#f59e0b";
+
+    let paramsRows = "";
+    (reportData.parameters || []).forEach((p) => {
+        paramsRows += `
+            <tr style="border-bottom: 1px solid #f1f5f9;">
+                <td style="padding: 10px 12px; font-weight: 500;">${escapeHtml(p.name)}</td>
+                <td style="padding: 10px 12px; text-align: right; color: #0284c7; font-weight: 600;">${escapeHtml(p.status)}</td>
+            </tr>
+        `;
+    });
+
+    let summaryItems = "";
+    (reportData.summary || []).forEach((s) => {
+        summaryItems += `<li style="margin-bottom: 6px;">${escapeHtml(s)}</li>`;
+    });
+
+    let recItems = "";
+    (reportData.recommendations || []).forEach((r) => {
+        recItems += `<li style="margin-bottom: 6px;">${escapeHtml(r)}</li>`;
+    });
+
+    container.innerHTML = `
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #ff1493; padding-bottom: 16px; margin-bottom: 24px;">
+            <div>
+                <h1 style="margin: 0; color: #ff1493; font-size: 28px; font-weight: 800; letter-spacing: -0.5px;">
+                    Aarogya<span style="color: #0f172a;">AI</span>
+                </h1>
+                <p style="margin: 4px 0 0 0; color: #64748b; font-size: 13px; font-weight: 500;">
+                    AI-Powered Healthcare Diagnostic &amp; Insights Report
+                </p>
+            </div>
+            <div style="text-align: right; font-size: 12px; color: #475569;">
+                <p style="margin: 0;"><strong>Date:</strong> ${reportDate}</p>
+                <p style="margin: 4px 0 0 0;"><strong>Language:</strong> ${escapeHtml(LANG_NAMES[lang] || lang)}</p>
+            </div>
+        </div>
+
+        <div style="background: #f8fafc; border-radius: 12px; padding: 16px 20px; display: flex; justify-content: space-between; margin-bottom: 24px; border: 1px solid #e2e8f0;">
+            <div>
+                <span style="font-size: 11px; text-transform: uppercase; color: #64748b; font-weight: 600; letter-spacing: 0.5px;">Patient Information</span>
+                <h3 style="margin: 4px 0 0 0; font-size: 18px; color: #0f172a;">${patientName}</h3>
+            </div>
+            <div>
+                <span style="font-size: 11px; text-transform: uppercase; color: #64748b; font-weight: 600; letter-spacing: 0.5px;">Report Category</span>
+                <h4 style="margin: 4px 0 0 0; font-size: 16px; color: #0284c7;">${escapeHtml(reportData.report_type || "Medical Report")}</h4>
+            </div>
+            <div style="text-align: right;">
+                <span style="font-size: 11px; text-transform: uppercase; color: #64748b; font-weight: 600; letter-spacing: 0.5px;">Risk Assessment</span>
+                <div style="margin-top: 4px; display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 13px; font-weight: 700; background: ${riskColor}15; color: ${riskColor}; border: 1px solid ${riskColor}40;">
+                    ${escapeHtml(reportData.risk_level || "Moderate")}
+                </div>
+            </div>
+        </div>
+
+        <div style="background: linear-gradient(135deg, #fff5f9 0%, #fdf2f8 100%); border-radius: 12px; padding: 18px 24px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; border: 1px solid #fbcfe8;">
+            <div>
+                <h4 style="margin: 0; color: #9d174d; font-size: 16px; font-weight: 700;">Overall Health Score</h4>
+                <p style="margin: 4px 0 0 0; color: #475569; font-size: 13px;">Estimated based on reported lab values and findings.</p>
+            </div>
+            <div style="width: 58px; height: 58px; border-radius: 50%; background: #ff1493; color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 800;">
+                ${escapeHtml(reportData.health_score ?? 75)}
+            </div>
+        </div>
+
+        <div style="margin-bottom: 24px;">
+            <h3 style="color: #0f172a; font-size: 16px; font-weight: 700; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; margin-bottom: 12px;">
+                AI Clinical Findings &amp; Summary
+            </h3>
+            <ul style="padding-left: 20px; margin: 0; font-size: 13px; color: #334155;">
+                ${summaryItems}
+            </ul>
+        </div>
+
+        <div style="margin-bottom: 24px;">
+            <h3 style="color: #0f172a; font-size: 16px; font-weight: 700; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; margin-bottom: 12px;">
+                Evaluated Parameters
+            </h3>
+            <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
+                <thead>
+                    <tr style="background: #f8fafc; border-bottom: 2px solid #e2e8f0; color: #64748b;">
+                        <th style="padding: 10px 12px; text-align: left; font-weight: 600;">Metric / Finding</th>
+                        <th style="padding: 10px 12px; text-align: right; font-weight: 600;">Observed Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${paramsRows}
+                </tbody>
+            </table>
+        </div>
+
+        <div style="margin-bottom: 28px;">
+            <h3 style="color: #0f172a; font-size: 16px; font-weight: 700; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; margin-bottom: 12px;">
+                Recommended Next Steps
+            </h3>
+            <ul style="padding-left: 20px; margin: 0; font-size: 13px; color: #334155;">
+                ${recItems}
+            </ul>
+        </div>
+
+        <div style="background: #f1f5f9; border-radius: 8px; padding: 12px 16px; font-size: 11px; color: #64748b; line-height: 1.4; border-left: 4px solid #ff1493;">
+            <strong>Medical Disclaimer:</strong> ${escapeHtml(reportData.disclaimer || "This document was generated by Aarogya AI for educational purposes only. It is not a medical diagnosis. Always consult a qualified healthcare professional.")}
+        </div>
+    `;
+
+    return container;
+}
+
+async function downloadReport() {
+    const analysis = getStoredAnalysis();
+    if (!analysis) {
+        if (downloadStatus) downloadStatus.textContent = "Please upload a report first.";
+        alert("No report data available to download.");
+        return;
+    }
+
+    const activeBtn = document.querySelector(".downloadLanguageBtn.active");
+    const targetLang = activeBtn?.getAttribute("data-lang") || "en";
+
+    if (downloadStatus) {
+        downloadStatus.textContent = `Preparing ${LANG_NAMES[targetLang] || targetLang} PDF...`;
+    }
+
+    try {
+        const reportData = await getOrFetchTranslation(targetLang);
+        const reportDOM = createReportDOMForPDF(reportData, targetLang);
+        document.body.appendChild(reportDOM);
+
+        const filename = `Aarogya_AI_Report_${targetLang}_${new Date().toISOString().slice(0, 10)}.pdf`;
+
+        if (window.html2pdf) {
+            const opt = {
+                margin: [10, 10, 10, 10],
+                filename: filename,
+                image: { type: "jpeg", quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true, letterRendering: true },
+                jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
+            };
+
+            await html2pdf().set(opt).from(reportDOM).save();
+            document.body.removeChild(reportDOM);
+            if (downloadStatus) downloadStatus.textContent = `✅ Successfully downloaded ${filename}`;
+        } else {
+            printElement(reportDOM);
+            document.body.removeChild(reportDOM);
+            if (downloadStatus) downloadStatus.textContent = "PDF print dialog opened.";
+        }
+    } catch (err) {
+        console.error("PDF generation failed:", err);
+        if (downloadStatus) downloadStatus.textContent = `❌ Download failed: ${err.message}`;
+        alert("Failed to generate PDF. Please try the 'Print / Save PDF' option.");
+    }
+}
+
+function printReportDirectly() {
+    const analysis = getStoredAnalysis();
+    if (!analysis) {
+        alert("No report data available to print.");
+        return;
+    }
+
+    const activeBtn = document.querySelector(".downloadLanguageBtn.active");
+    const targetLang = activeBtn?.getAttribute("data-lang") || "en";
+
+    getOrFetchTranslation(targetLang)
+        .then((reportData) => {
+            const reportDOM = createReportDOMForPDF(reportData, targetLang);
+            printElement(reportDOM);
+        })
+        .catch((err) => {
+            alert("Failed to prepare printable report: " + err.message);
+        });
+}
+
+function printElement(el) {
+    const printWindow = window.open("", "_blank");
+    if (!printWindow) {
+        alert("Please allow pop-ups to open the print dialog.");
+        return;
+    }
+    printWindow.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <title>Aarogya AI Medical Report</title>
+            <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+            <style>
+                body { margin: 0; padding: 20px; font-family: 'Poppins', sans-serif; }
+                @media print { body { padding: 0; } }
+            </style>
+        </head>
+        <body>${el.outerHTML}</body>
+        </html>
+    `);
+    printWindow.document.close();
+    printWindow.focus();
+    setTimeout(() => {
+        printWindow.print();
+        printWindow.close();
+    }, 500);
+}
+
+// =======================================
+// Navigation & Views
+// =======================================
+
+function switchView(view) {
+    document.querySelectorAll(".sidebar li[data-view]").forEach((item) => {
+        item.classList.toggle("active", item.getAttribute("data-view") === view);
+    });
+    document.querySelectorAll(".mobileNavBtn[data-view]").forEach((btn) => {
+        btn.classList.toggle("active", btn.getAttribute("data-view") === view);
+    });
 
     if (view === "chat") {
-        if (dashboardGrid) {
-            dashboardGrid.style.display = "grid";
-        }
+        if (dashboardGrid) dashboardGrid.style.display = "grid";
+        const panels = ["historyPanel", "translationPanel", "downloadPanel", "settingsPanel"];
+        panels.forEach((id) => {
+            const el = document.getElementById(id);
+            if (el) el.style.display = "none";
+        });
         document.getElementById("chat")?.scrollIntoView({ behavior: "smooth", block: "start" });
         return;
     }
@@ -513,406 +1061,39 @@ function switchView(view) {
         dashboardGrid.style.display = view === "dashboard" ? "grid" : "none";
     }
 
-    if (document.getElementById("translationPanel")) {
-        document.getElementById("translationPanel").style.display = view === "translate" ? "block" : "none";
-    }
-
-    if (document.getElementById("downloadPanel")) {
-        document.getElementById("downloadPanel").style.display = view === "download" ? "block" : "none";
-    }
-
-    if (document.getElementById("settingsPanel")) {
-        document.getElementById("settingsPanel").style.display = view === "settings" ? "block" : "none";
-    }
-}
-
-function buildReportText(analysis) {
-    const summaryItems = Array.isArray(analysis?.summary) ? analysis.summary : [];
-    const parameterItems = Array.isArray(analysis?.parameters) ? analysis.parameters : [];
-    const recommendationItems = Array.isArray(analysis?.recommendations) ? analysis.recommendations : [];
-
-    const sections = ["AI Summary"];
-
-    summaryItems.forEach((item) => {
-        sections.push(`- ${item}`);
-    });
-
-    sections.push("", "Health Parameters");
-
-    parameterItems.forEach((item) => {
-        const name = item.name || "Finding";
-        const status = item.status || "Reviewed";
-        sections.push(`- ${name}: ${status}`);
-    });
-
-    sections.push("", "AI Recommendations");
-
-    recommendationItems.forEach((item) => {
-        sections.push(`- ${item}`);
-    });
-
-    return sections.join("\n");
-}
-
-async function translateText(text, targetLang) {
-    if (!text || targetLang === "en") {
-        return text;
-    }
-
-    const languageMap = {
-        ta: "Tamil",
-        hi: "Hindi",
-        te: "Telugu",
-        ml: "Malayalam",
-        kn: "Kannada"
+    const panels = {
+        history: "historyPanel",
+        translate: "translationPanel",
+        download: "downloadPanel",
+        settings: "settingsPanel"
     };
 
-    const response = await authenticatedFetch(
-    "https://aarogya-ai-htpq.onrender.com/translate",
-    {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-            text,
-            language: languageMap[targetLang] || "English"
-        })
-    }
-);
-
-    const data = await response.json();
-
-    if (data.status !== "success") {
-        throw new Error(data.message || "Translation failed");
-    }
-
-    return data.translation || text;
-}
-
-async function translateContent(lang) {
-    const analysis = getStoredAnalysis();
-
-    if (!translationPreview) {
-        return;
-    }
-
-    if (!analysis) {
-        translationPreview.textContent = "No analysis data available yet.";
-        return;
-    }
-
-    const summaryItems = Array.isArray(analysis?.summary) ? analysis.summary : [];
-    const parameterItems = Array.isArray(analysis?.parameters)
-        ? analysis.parameters.map((item) => `${item.name || "Finding"}: ${item.status || "Reviewed"}`)
-        : [];
-    const recommendationItems = Array.isArray(analysis?.recommendations) ? analysis.recommendations : [];
-
-    const headingLabels = {
-        en: { summary: "AI Summary", parameters: "Health Parameters", recommendations: "AI Recommendations" },
-        ta: { summary: "AI சுருக்கம்", parameters: "ஆரோக்கிய அளவுருக்கள்", recommendations: "AI பரிந்துரைகள்" },
-        hi: { summary: "AI सारांश", parameters: "स्वास्थ्य पैरामीटर", recommendations: "AI सिफारिशें" },
-        te: { summary: "AI సారాంశం", parameters: "ఆరోగ్యం పారామితులు", recommendations: "AI సిఫార్సులు" },
-        ml: { summary: "AI സംഗ്രഹം", parameters: "ആരോഗ്യ პარാമീറ്ററുകൾ", recommendations: "AI ശുപാർശകൾ" },
-        kn: { summary: "AI ಸಾರಾಂಶ", parameters: "ಆರೋಗ್ಯದ ಪರಿಮಾಣಗಳು", recommendations: "AI ಶಿಫಾರಸುಗಳು" },
-    };
-
-    const targetLang = lang || "en";
-    translationPreview.textContent = "Translating...";
-
-    try {
-        const [summaryText, parameterText, recommendationText] = await Promise.all([
-            Promise.all(summaryItems.map((item) => translateText(item, targetLang))),
-            Promise.all(parameterItems.map((item) => translateText(item, targetLang))),
-            Promise.all(recommendationItems.map((item) => translateText(item, targetLang)))
-        ]);
-
-        const sections = [
-            headingLabels[targetLang]?.summary || headingLabels.en.summary,
-            ...summaryText.map((item) => `• ${item}`),
-            "",
-            headingLabels[targetLang]?.parameters || headingLabels.en.parameters,
-            ...parameterText.map((item) => `• ${item}`),
-            "",
-            headingLabels[targetLang]?.recommendations || headingLabels.en.recommendations,
-            ...recommendationText.map((item) => `• ${item}`)
-        ];
-
-        translationPreview.textContent = sections.join("\n");
-    } catch (error) {
-        console.error("Translation preview failed.", error);
-        translationPreview.textContent = "Translation failed. Please try again.";
-    }
-}
-
-function addWrappedText(doc, text, x, y, maxWidth, lineHeight, options = {}) {
-    const { fontSize = 11, fontStyle = "normal", color = [34, 34, 34] } = options;
-    doc.setFont("helvetica", fontStyle);
-    doc.setFontSize(fontSize);
-    doc.setTextColor(...color);
-
-    const lines = doc.splitTextToSize(text || "", maxWidth);
-    const pageHeight = doc.internal.pageSize.height;
-    const marginBottom = 16;
-
-    lines.forEach((line) => {
-        if (y > pageHeight - marginBottom) {
-            doc.addPage();
-            y = 18;
-        }
-        doc.text(line, x, y);
-        y += lineHeight;
+    Object.entries(panels).forEach(([name, panelId]) => {
+        const el = document.getElementById(panelId);
+        if (el) el.style.display = view === name ? "block" : "none";
     });
 
-    return y;
-}
-
-function addSectionHeading(doc, title, y) {
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(13);
-    doc.setTextColor(255, 20, 147);
-    doc.text(title, 18, y);
-    doc.setDrawColor(255, 20, 147);
-    doc.line(18, y + 2, 72, y + 2);
-    return y + 10;
-}
-
-async function getSelectedDownloadLanguage() {
-    const selectedButton = document.querySelector(".downloadLanguageBtn.active");
-    return selectedButton?.getAttribute("data-lang") || "en";
-}
-
-async function buildTranslatedReportContent(analysis, targetLang) {
-    const { user } = getAuthSession();
-    const labelMap = {
-        en: {
-            title: "Professional Medical Report",
-            patientName: "Patient Name",
-            reportType: "Report Type",
-            generatedOn: "Generated On",
-            healthScore: "Health Score",
-            riskLevel: "Risk Level",
-            summary: "AI Summary",
-            parameters: "Health Parameters",
-            recommendations: "AI Recommendations"
-        },
-        ta: {
-            title: "தொழில்முறை மருத்துவ அறிக்கை",
-            patientName: "நோயாளி பெயர்",
-            reportType: "அறிக்கை வகை",
-            generatedOn: "உருவாக்கப்பட்ட தேதி",
-            healthScore: "ஆரோக்கிய மதிப்பெண்",
-            riskLevel: "ஆபத்து நிலை",
-            summary: "AI சுருக்கம்",
-            parameters: "ஆரோக்கிய அளவுருக்கள்",
-            recommendations: "AI பரிந்துரைகள்"
-        },
-        hi: {
-            title: "व्यावसायिक मेडिकल रिपोर्ट",
-            patientName: "रोगी का नाम",
-            reportType: "रिपोर्ट प्रकार",
-            generatedOn: "जारी करने की तिथि",
-            healthScore: "स्वास्थ्य स्कोर",
-            riskLevel: "जोखिम स्तर",
-            summary: "AI सारांश",
-            parameters: "स्वास्थ्य पैरामीटर",
-            recommendations: "AI सिफारिशें"
-        },
-        te: {
-            title: "ప్రొఫెషనల్ మెడికల్ రిపోర్ట్",
-            patientName: "రోగి పేరు",
-            reportType: "రిపోర్ట్ రకం",
-            generatedOn: "తయారీ తేదీ",
-            healthScore: "ఆరోగ్య స్కోర్",
-            riskLevel: "రిస్క్ స్థాయి",
-            summary: "AI సారాంశం",
-            parameters: "ఆరోగ్యం పారామితులు",
-            recommendations: "AI సిఫార్సులు"
-        },
-        ml: {
-            title: "പ്രൊഫഷണൽ മെഡിക്കൽ റിപ്പോർട്ട്",
-            patientName: "റിപ്പോർട്ട് പേര്",
-            reportType: "റിപ്പോർട്ട് തരം",
-            generatedOn: "സൃഷ്ടിച്ച തീയതി",
-            healthScore: "ആരോഗ്യ സ്കോർ",
-            riskLevel: "സൂചന നില",
-            summary: "AI സംഗ്രഹം",
-            parameters: "ആರോഗ്യ പരാമീറ്ററുകൾ",
-            recommendations: "AI ശുപാർശകൾ"
-        },
-        kn: {
-            title: "ಪರ್ಸನಲ್ ಮೆಡಿಕಲ್ ವರದಿ",
-            patientName: "ರೋಗಿಯ ಹೆಸರು",
-            reportType: "ವರದಿ ಪ್ರಕಾರ",
-            generatedOn: "ರಚಿಸಿದ ದಿನಾಂಕ",
-            healthScore: "ಆರೋಗ್ಯ ಸ್ಕೋರ್",
-            riskLevel: "ঝুঁকি ಮಟ್ಟ",
-            summary: "AI ಸಾರಾಂಶ",
-            parameters: "ಆರೋಗ್ಯದ ಪರಿಮಾಣಗಳು",
-            recommendations: "AI ಶಿಫಾರಸುಗಳು"
-        }
-    };
-
-    const labels = labelMap[targetLang] || labelMap.en;
-    const [summaryItems, parameterItems, recommendationItems, translatedReportType, translatedRiskLevel] = await Promise.all([
-        Promise.all((analysis.summary || []).map((item) => translateText(item, targetLang))),
-        Promise.all((analysis.parameters || []).map((parameter) => translateText(`${parameter.name || "Finding"}: ${parameter.status || "Reviewed"}`, targetLang))),
-        Promise.all((analysis.recommendations || []).map((item) => translateText(item, targetLang))),
-        translateText(analysis.report_type || "Medical Report", targetLang),
-        translateText(analysis.risk_level || "Moderate", targetLang)
-    ]);
-
-    return {
-        patientName: user?.full_name || "Aarogya User",
-        reportType: translatedReportType,
-        riskLevel: translatedRiskLevel,
-        summaryItems,
-        parameterItems,
-        recommendationItems,
-        labels
-    };
-}
-
-async function downloadReport() {
-    const analysis = getStoredAnalysis();
-
-    if (!analysis) {
-        if (downloadStatus) {
-            downloadStatus.textContent = "No analysis data is available yet.";
-        }
-        return;
-    }
-
-    const targetLang = await getSelectedDownloadLanguage();
-
-    if (downloadStatus) {
-        downloadStatus.textContent = "Preparing translated PDF...";
-    }
-
-    try {
-        const translatedContent = await buildTranslatedReportContent(analysis, targetLang);
-        const { jsPDF } = window.jspdf;
-        const doc = new jsPDF({ unit: "pt", format: "a4" });
-        const pageWidth = doc.internal.pageSize.getWidth();
-        const marginLeft = 36;
-        const marginRight = 36;
-        const contentWidth = pageWidth - marginLeft - marginRight;
-        const lineHeight = 14;
-
-        let y = 28;
-
-        doc.setFillColor(255, 20, 147);
-        doc.rect(18, 18, pageWidth - 36, 34, "F");
-        doc.setTextColor(255, 255, 255);
-        doc.setFont("helvetica", "bold");
-        doc.setFontSize(20);
-        doc.text("Aarogya AI", 28, 40);
-        doc.setFontSize(10);
-        doc.text("AI Medical Report", 28, 54);
-
-        doc.setTextColor(34, 34, 34);
-        y = 80;
-        doc.setFont("helvetica", "bold");
-        doc.setFontSize(16);
-        doc.text(translatedContent.labels.title, marginLeft, y);
-        y += 18;
-
-        doc.setFont("helvetica", "normal");
-        doc.setFontSize(11);
-        const reportDate = new Date().toLocaleString("en-IN", {
-            dateStyle: "medium",
-            timeStyle: "short"
-        });
-
-        y = addWrappedText(doc, `${translatedContent.labels.patientName}: ${translatedContent.patientName}`, marginLeft, y, contentWidth, lineHeight, { fontSize: 11 });
-        y += 4;
-        y = addWrappedText(doc, `${translatedContent.labels.reportType}: ${translatedContent.reportType}`, marginLeft, y, contentWidth, lineHeight, { fontSize: 11 });
-        y += 4;
-        y = addWrappedText(doc, `${translatedContent.labels.generatedOn}: ${reportDate}`, marginLeft, y, contentWidth, lineHeight, { fontSize: 11 });
-        y += 10;
-
-        y = addSectionHeading(doc, translatedContent.labels.healthScore, y);
-        y += 2;
-        y = addWrappedText(doc, `${translatedContent.labels.healthScore}: ${analysis.health_score ?? 0}`, marginLeft + 4, y, contentWidth, lineHeight, { fontSize: 11 });
-        y += 2;
-        y = addWrappedText(doc, `${translatedContent.labels.riskLevel}: ${translatedContent.riskLevel}`, marginLeft + 4, y, contentWidth, lineHeight, { fontSize: 11 });
-        y += 10;
-
-        y = addSectionHeading(doc, translatedContent.labels.summary, y);
-        y += 2;
-        translatedContent.summaryItems.forEach((item) => {
-            y = addWrappedText(doc, `• ${item}`, marginLeft + 4, y, contentWidth - 8, lineHeight, { fontSize: 11 });
-            y += 3;
-        });
-        y += 6;
-
-        y = addSectionHeading(doc, translatedContent.labels.parameters, y);
-        y += 2;
-        translatedContent.parameterItems.forEach((item) => {
-            y = addWrappedText(doc, `• ${item}`, marginLeft + 4, y, contentWidth - 8, lineHeight, { fontSize: 11 });
-            y += 3;
-        });
-        y += 6;
-
-        y = addSectionHeading(doc, translatedContent.labels.recommendations, y);
-        y += 2;
-        translatedContent.recommendationItems.forEach((item) => {
-            y = addWrappedText(doc, `• ${item}`, marginLeft + 4, y, contentWidth - 8, lineHeight, { fontSize: 11 });
-            y += 3;
-        });
-
-        const fileName = `aarogya-ai-report-${targetLang}-${new Date().toISOString().slice(0, 10)}.pdf`;
-        doc.save(fileName);
-
-        if (downloadStatus) {
-            downloadStatus.textContent = `Downloaded ${targetLang === "en" ? "English" : targetLang.toUpperCase()} report.`;
-        }
-    } catch (error) {
-        console.error("PDF download failed.", error);
-        if (downloadStatus) {
-            downloadStatus.textContent = "Unable to prepare the PDF. Please try again.";
-        }
+    if (view === "history") {
+        fetchReportsHistory();
     }
 }
 
-initTheme();
-
-const storedAnalysis = getStoredAnalysis();
-
-if (storedAnalysis) {
-    renderDashboardAnalysis(storedAnalysis);
-}
-
-const viewParam = new URLSearchParams(window.location.search).get("view");
-if (viewParam === "upload" && fileInput) {
-    setTimeout(() => {
-        switchView("dashboard");
-        openReportPicker();
-    }, 220);
-}
-
-document.querySelectorAll(".sidebar li[data-view]").forEach((item) => {
+document.querySelectorAll(".sidebar li[data-view], .mobileNavBtn[data-view]").forEach((item) => {
     item.addEventListener("click", () => {
         const view = item.getAttribute("data-view");
-
         if (view === "upload") {
+            openReportPicker();
             return;
         }
-
-        if (view === "download") {
-            switchView("download");
-            return;
-        }
-
         switchView(view);
     });
 });
 
-document.querySelectorAll(".translationBtn").forEach((button) => {
+document.querySelectorAll(".translationBtn[data-lang]").forEach((button) => {
     button.addEventListener("click", () => {
-        document.querySelectorAll(".translationBtn").forEach((btn) => btn.classList.remove("active"));
+        document.querySelectorAll(".translationBtn[data-lang]").forEach((b) => b.classList.remove("active"));
         button.classList.add("active");
-        translateContent(button.getAttribute("data-lang"));
+        handleTranslateTab(button.getAttribute("data-lang"));
     });
 });
 
@@ -924,7 +1105,7 @@ document.querySelectorAll(".themeOption").forEach((button) => {
 
 document.querySelectorAll(".downloadLanguageBtn").forEach((button) => {
     button.addEventListener("click", () => {
-        document.querySelectorAll(".downloadLanguageBtn").forEach((item) => item.classList.remove("active"));
+        document.querySelectorAll(".downloadLanguageBtn").forEach((b) => b.classList.remove("active"));
         button.classList.add("active");
         if (downloadStatus) {
             downloadStatus.textContent = `Selected language: ${button.textContent}`;
@@ -932,11 +1113,8 @@ document.querySelectorAll(".downloadLanguageBtn").forEach((button) => {
     });
 });
 
-if (downloadPdfBtn) {
-    downloadPdfBtn.addEventListener("click", () => {
-        downloadReport();
-    });
-}
+if (downloadPdfBtn) downloadPdfBtn.addEventListener("click", downloadReport);
+if (printReportBtn) printReportBtn.addEventListener("click", printReportDirectly);
 
 if (logoutBtn) {
     logoutBtn.addEventListener("click", () => {
@@ -945,53 +1123,20 @@ if (logoutBtn) {
     });
 }
 
-if (input) {
-    input.addEventListener("keydown", async function (e) {
-        if (e.key === "Enter" && !e.shiftKey) {
-            e.preventDefault();
-
-            if (!requireAuth()) return;
-
-            const message = input.value.trim();
-
-            if (message === "") return;
-
-            addUserMessage(message);
-            input.value = "";
-            addBotTyping();
-
-            try {
-    const response = await authenticatedFetch("https://aarogya-ai-htpq.onrender.com/chat", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-            question: message
-        })
-    });
-
-                const data = await response.json();
-                removeTyping();
-                addBotMessage(data.answer);
-            } catch (error) {
-                removeTyping();
-                addBotMessage(error.message || "Unable to connect to Aarogya AI.");
-            }
-        }
-    });
-}
-
-// ===============================
-// Upload Medical Report
-// ===============================
-
 if (uploadBtn && fileInput) {
-    uploadBtn.addEventListener("click", () => {
-        openReportPicker();
-    });
-
-    fileInput.addEventListener("change", () => {
-        uploadSelectedFile();
-    });
+    uploadBtn.addEventListener("click", openReportPicker);
 }
+if (topUploadBtn && fileInput) {
+    topUploadBtn.addEventListener("click", openReportPicker);
+}
+if (fileInput) {
+    fileInput.addEventListener("change", uploadSelectedFile);
+}
+
+const viewParam = new URLSearchParams(window.location.search).get("view");
+if (viewParam === "upload") {
+    setTimeout(openReportPicker, 300);
+}
+
+initTheme();
+loadInitialDashboardData();
