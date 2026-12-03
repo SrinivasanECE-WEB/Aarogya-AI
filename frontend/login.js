@@ -30,7 +30,13 @@ function getRedirectTarget() {
 }
 
 function hasValidSession() {
-    const token = localStorage.getItem("access_token") || localStorage.getItem("token") || localStorage.getItem("authToken") || sessionStorage.getItem("access_token") || sessionStorage.getItem("token") || sessionStorage.getItem("authToken");
+    const token =
+        localStorage.getItem("access_token") ||
+        localStorage.getItem("token") ||
+        localStorage.getItem("authToken") ||
+        sessionStorage.getItem("access_token") ||
+        sessionStorage.getItem("token") ||
+        sessionStorage.getItem("authToken");
     const user = localStorage.getItem("user") || sessionStorage.getItem("user");
     return Boolean(token && user);
 }
@@ -61,8 +67,12 @@ if (togglePassword) {
 // Login
 // ------------------------------
 
-const urlMessage = new URLSearchParams(window.location.search).get("message");
-if (urlMessage) {
+const loginParams = new URLSearchParams(window.location.search);
+const urlSuccess = loginParams.get("success");
+const urlMessage = loginParams.get("message");
+if (urlSuccess) {
+    showMessage(urlSuccess, false);
+} else if (urlMessage) {
     showMessage(urlMessage, true);
 }
 
@@ -82,15 +92,15 @@ if (loginForm) {
 
         try {
             const response = await fetch(`${API_BASE}/login`, {
-    method: "POST",
-    headers: {
-        "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-        email: userEmail,
-        password: userPassword
-    })
-});
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    email: userEmail,
+                    password: userPassword
+                })
+            });
 
             const data = await response.json();
 

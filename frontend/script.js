@@ -1,9 +1,16 @@
 // =======================================
-// Aarogya AI - Navbar auth state
+// Aarogya AI - Navbar auth state & Mobile Menu
 // =======================================
 
 function getAuthToken() {
-    return localStorage.getItem("access_token") || localStorage.getItem("token") || localStorage.getItem("authToken") || sessionStorage.getItem("access_token") || sessionStorage.getItem("token") || sessionStorage.getItem("authToken");
+    return (
+        localStorage.getItem("access_token") ||
+        localStorage.getItem("token") ||
+        localStorage.getItem("authToken") ||
+        sessionStorage.getItem("access_token") ||
+        sessionStorage.getItem("token") ||
+        sessionStorage.getItem("authToken")
+    );
 }
 
 function getStoredUser() {
@@ -26,6 +33,7 @@ function clearAuthData() {
     localStorage.removeItem("token");
     localStorage.removeItem("authToken");
     localStorage.removeItem("user");
+    localStorage.removeItem("analysis");
     sessionStorage.removeItem("access_token");
     sessionStorage.removeItem("token");
     sessionStorage.removeItem("authToken");
@@ -40,6 +48,7 @@ function updateNavbarState() {
     const token = getAuthToken();
     const user = getStoredUser();
     const isLoggedIn = Boolean(token && user);
+    const name = user?.full_name || user?.name || user?.email || "User";
 
     if (loginBtn) {
         loginBtn.style.display = isLoggedIn ? "none" : "inline-flex";
@@ -55,13 +64,33 @@ function updateNavbarState() {
 
     if (welcomeMessage) {
         welcomeMessage.style.display = isLoggedIn ? "inline-block" : "none";
-        const name = user?.full_name || user?.name || user?.email || "User";
         welcomeMessage.textContent = `Welcome, ${name} 👋`;
+    }
+
+    const mobileLoginBtn = document.getElementById("mobileLoginBtn");
+    const mobileLogoutBtn = document.getElementById("mobileLogoutBtn");
+    const mobileDashboardLink = document.getElementById("mobileDashboardLink");
+    const mobileWelcome = document.getElementById("mobileWelcome");
+
+    if (mobileLoginBtn) mobileLoginBtn.style.display = isLoggedIn ? "none" : "inline-flex";
+    if (mobileLogoutBtn) mobileLogoutBtn.style.display = isLoggedIn ? "inline-flex" : "none";
+    if (mobileDashboardLink) mobileDashboardLink.style.display = isLoggedIn ? "block" : "none";
+    if (mobileWelcome) {
+        mobileWelcome.style.display = isLoggedIn ? "block" : "none";
+        mobileWelcome.textContent = `Welcome, ${name} 👋`;
     }
 }
 
 if (document.getElementById("navLogoutBtn")) {
     document.getElementById("navLogoutBtn").addEventListener("click", function (event) {
+        event.preventDefault();
+        clearAuthData();
+        window.location.href = "index.html";
+    });
+}
+
+if (document.getElementById("mobileLogoutBtn")) {
+    document.getElementById("mobileLogoutBtn").addEventListener("click", function (event) {
         event.preventDefault();
         clearAuthData();
         window.location.href = "index.html";
@@ -79,6 +108,48 @@ if (document.getElementById("navDashboardBtn")) {
     });
 }
 
+// Mobile Hamburger Drawer
+const mobileMenuToggle = document.getElementById("mobileMenuToggle");
+const mobileDrawer = document.getElementById("mobileDrawer");
+
+function setMobileMenuOpen(open) {
+    if (!mobileMenuToggle || !mobileDrawer) return;
+    mobileDrawer.classList.toggle("open", open);
+    mobileMenuToggle.setAttribute("aria-expanded", open ? "true" : "false");
+    mobileDrawer.setAttribute("aria-hidden", open ? "false" : "true");
+    mobileMenuToggle.innerHTML = open ? '<i data-lucide="x"></i>' : '<i data-lucide="menu"></i>';
+    if (typeof lucide !== "undefined") {
+        lucide.createIcons();
+    }
+}
+
+if (mobileMenuToggle && mobileDrawer) {
+    mobileMenuToggle.addEventListener("click", function (event) {
+        event.stopPropagation();
+        setMobileMenuOpen(!mobileDrawer.classList.contains("open"));
+    });
+
+    mobileDrawer.querySelectorAll("a").forEach((link) => {
+        link.addEventListener("click", () => setMobileMenuOpen(false));
+    });
+
+    document.addEventListener("click", function (event) {
+        if (
+            mobileDrawer.classList.contains("open") &&
+            !mobileDrawer.contains(event.target) &&
+            !mobileMenuToggle.contains(event.target)
+        ) {
+            setMobileMenuOpen(false);
+        }
+    });
+
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+            setMobileMenuOpen(false);
+        }
+    });
+}
+
 updateNavbarState();
 
 // =======================================
@@ -86,292 +157,174 @@ updateNavbarState();
 // =======================================
 
 async function uploadFile() {
-
     const fileInput = document.getElementById("fileInput");
-
     const file = fileInput.files[0];
 
     if (!file) {
-
         alert("Please select a medical report.");
-
         return;
-
     }
 
-    const token = localStorage.getItem("access_token") || localStorage.getItem("token") || localStorage.getItem("authToken") || sessionStorage.getItem("access_token") || sessionStorage.getItem("token") || sessionStorage.getItem("authToken");
-
+    const token = getAuthToken();
     if (!token) {
         window.location.href = "login.html?redirect=dashboard.html%3Fview%3Dupload";
         return;
     }
 
-    document.getElementById("selectedFile").innerHTML = file.name;
-
+    const selectedFileEl = document.getElementById("selectedFile");
+    if (selectedFileEl) selectedFileEl.textContent = file.name;
     const result = document.getElementById("result");
-
     const formData = new FormData();
-
     formData.append("file", file);
-
-    // Beautiful Loading Screen
 
     result.innerHTML = `
     <div class="result-card">
-
         <h2>🧠 Aarogya AI is Working...</h2>
-
         <br>
-
-        <p id="loadingStep">
-            📄 Uploading Report...
-        </p>
-
+        <p id="loadingStep">📄 Uploading Report...</p>
     </div>
     `;
 
     const loadingStep = document.getElementById("loadingStep");
+    setTimeout(() => { if (loadingStep) loadingStep.textContent = "🔍 Reading Medical Report..."; }, 1000);
+    setTimeout(() => { if (loadingStep) loadingStep.textContent = "🧠 AI is Understanding Your Report..."; }, 2500);
+    setTimeout(() => { if (loadingStep) loadingStep.textContent = "📊 Preparing Health Dashboard..."; }, 4000);
 
-    setTimeout(() => {
-
-        loadingStep.innerHTML = "🔍 Reading Medical Report...";
-
-    },1000);
-
-    setTimeout(() => {
-
-        loadingStep.innerHTML = "🧠 AI is Understanding Your Report...";
-
-    },2500);
-
-    setTimeout(() => {
-
-        loadingStep.innerHTML = "📊 Preparing Health Dashboard...";
-
-    },4000);
-
-    try{
-
-        const response = await fetch(
-
-        `${API_BASE}/upload`,
-
-            {
-
-                method:"POST",
-
-                headers:{
-
-                    "Authorization": `Bearer ${token}`
-
-                },
-
-                body:formData
-
-            }
-
-        );
+    try {
+        const response = await fetch(`${API_BASE}/upload`, {
+            method: "POST",
+            headers: {
+                Authorization: `Bearer ${token}`
+            },
+            body: formData
+        });
 
         const data = await response.json();
 
-        if(response.status === 401 || response.status === 403){
-
-            localStorage.removeItem("access_token");
-            localStorage.removeItem("token");
-            localStorage.removeItem("authToken");
-            localStorage.removeItem("user");
-            sessionStorage.removeItem("access_token");
-            sessionStorage.removeItem("token");
-            sessionStorage.removeItem("authToken");
-            sessionStorage.removeItem("user");
+        if (response.status === 401 || response.status === 403) {
+            clearAuthData();
             window.location.href = "login.html?message=Session expired. Please login again.";
             return;
-
         }
 
-        if(data.status==="error"){
-
-            result.innerHTML=`
-            <div class="result-card">
-
-                <h2>❌ Error</h2>
-
-                <p>${data.message}</p>
-
-            </div>
-            `;
-
+        if (!response.ok || data.status === "error") {
+            const card = document.createElement("div");
+            card.className = "result-card";
+            const heading = document.createElement("h2");
+            heading.textContent = "❌ Error";
+            const msg = document.createElement("p");
+            msg.textContent = data?.message || data?.detail || "Unable to analyze report.";
+            card.appendChild(heading);
+            card.appendChild(msg);
+            result.replaceChildren(card);
             return;
-
         }
 
-        // Save AI Result
-
-        localStorage.setItem(
-
-            "analysis",
-
-            JSON.stringify(data.analysis)
-
-        );
-
-        // Small Delay
-
-        setTimeout(()=>{
-
-            window.location.href="dashboard.html?view=upload";
-
-        },1200);
-
-    }
-
-    catch(error){
-
-        result.innerHTML=`
+        localStorage.setItem("analysis", JSON.stringify(data.analysis));
+        setTimeout(() => {
+            window.location.href = "dashboard.html?view=upload";
+        }, 1200);
+    } catch (error) {
+        result.innerHTML = `
         <div class="result-card">
-
             <h2>❌ Connection Error</h2>
-
-            <p>
-
-                Unable to connect to Aarogya AI.
-
-            </p>
-
+            <p>Unable to connect to Aarogya AI.</p>
         </div>
         `;
-
     }
-
 }
+
 // =======================================
 // Aarogya AI - AI Chat
 // =======================================
 
 const chatBtn = document.getElementById("chatBtn");
-
-if(chatBtn){
-
-chatBtn.addEventListener("click",sendMessage);
-
+if (chatBtn) {
+    chatBtn.addEventListener("click", sendMessage);
 }
 
-const chatInput=document.getElementById("chatInput");
-
-if(chatInput){
-
-chatInput.addEventListener("keydown",function(e){
-
-if(e.key==="Enter"){
-
-e.preventDefault();
-
-sendMessage();
-
+const chatInput = document.getElementById("chatInput");
+if (chatInput) {
+    chatInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+            e.preventDefault();
+            sendMessage();
+        }
+    });
 }
 
-});
+function appendSafeChatMessage(chatBox, className, prefix, text, elementId = "") {
+    if (!chatBox) return null;
+    const msgEl = document.createElement("div");
+    msgEl.className = className;
+    if (elementId) {
+        msgEl.id = elementId;
+    }
 
+    const cleanText = String(text ?? "");
+    const lines = cleanText.split(/\r?\n/);
+    if (prefix) {
+        msgEl.appendChild(document.createTextNode(prefix));
+    }
+    lines.forEach((line, idx) => {
+        if (idx > 0) {
+            msgEl.appendChild(document.createElement("br"));
+        }
+        msgEl.appendChild(document.createTextNode(line));
+    });
+
+    chatBox.appendChild(msgEl);
+    return msgEl;
 }
 
-async function sendMessage(){
+async function sendMessage() {
+    const input = document.getElementById("chatInput");
+    const chatBox = document.getElementById("chatBox");
+    if (!input || !chatBox) return;
+    const question = input.value.trim();
 
-const input=document.getElementById("chatInput");
+    if (question === "") return;
 
-const chatBox=document.getElementById("chatBox");
+    appendSafeChatMessage(chatBox, "user-message", "👤 ", question);
+    input.value = "";
+    appendSafeChatMessage(chatBox, "ai-message", "🤖 ", "Thinking...", "typing");
+    chatBox.scrollTop = chatBox.scrollHeight;
 
-const question=input.value.trim();
+    try {
+        const response = await fetch(`${API_BASE}/chat`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${getAuthToken()}`
+            },
+            body: JSON.stringify({ question })
+        });
 
-if(question==="") return;
+        const data = await response.json();
+        const typing = document.getElementById("typing");
+        if (typing) typing.remove();
 
-chatBox.innerHTML+=`
-<div class="user-message">
-👤 ${question}
-</div>
-`;
+        const answerText =
+            data && typeof data.answer === "string" && data.answer.trim()
+                ? data.answer.replace(/\*\*/g, "")
+                : data?.detail || data?.message || "Unable to generate a response right now.";
 
-input.value="";
-
-chatBox.innerHTML+=`
-<div class="ai-message" id="typing">
-🤖 Thinking...
-</div>
-`;
-
-chatBox.scrollTop=chatBox.scrollHeight;
-
-try{
-
-const response=await fetch(
-`${API_BASE}/chat`,
-
-{
-
-method:"POST",
-
-headers:{
-"Content-Type":"application/json",
-"Authorization": `Bearer ${localStorage.getItem("access_token") || localStorage.getItem("token") || localStorage.getItem("authToken") || sessionStorage.getItem("access_token") || sessionStorage.getItem("token") || sessionStorage.getItem("authToken")}`
-},
-
-body:JSON.stringify({
-question:question
-})
-
+        appendSafeChatMessage(chatBox, "ai-message", "🤖 ", answerText);
+        chatBox.scrollTop = chatBox.scrollHeight;
+    } catch (error) {
+        const typing = document.getElementById("typing");
+        if (typing) typing.remove();
+        appendSafeChatMessage(chatBox, "ai-message", "❌ ", "Unable to connect to Aarogya AI.");
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
 }
 
-);
-
-const data=await response.json();
-
-const typing=document.getElementById("typing");
-
-if(typing) typing.remove();
-
-chatBox.innerHTML+=`
-<div class="ai-message">
-🤖 ${data.answer
-.replace(/\*\*/g,"")
-.replace(/\n/g,"<br>")}
-</div>
-`;
-
-chatBox.scrollTop=chatBox.scrollHeight;
-
-}
-
-catch(error){
-
-const typing=document.getElementById("typing");
-
-if(typing) typing.remove();
-
-chatBox.innerHTML+=`
-<div class="ai-message">
-❌ Unable to connect to Aarogya AI.
-</div>
-`;
-
-}
-
-}
-
-// =======================================
-// File Name Preview
-// =======================================
-
-const fileInput=document.getElementById("fileInput");
-
-if(fileInput){
-
-fileInput.addEventListener("change",function(){
-
-if(this.files.length>0){
-
-document.getElementById("selectedFile").innerHTML=this.files[0].name;
-
-}
-
-});
-
+const fileInput = document.getElementById("fileInput");
+if (fileInput) {
+    fileInput.addEventListener("change", function () {
+        const selectedFileEl = document.getElementById("selectedFile");
+        if (this.files.length > 0 && selectedFileEl) {
+            selectedFileEl.textContent = this.files[0].name;
+        }
+    });
 }

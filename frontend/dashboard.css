@@ -1583,6 +1583,12 @@ transform:translateY(0);
     overflow-x: auto;
     padding: 8px 0 14px;
     margin-bottom: 10px;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.mobileNav::-webkit-scrollbar {
+    display: none;
 }
 
 .mobileNavBtn {
@@ -1697,4 +1703,263 @@ body.dark-mode .circle {
 body.dark-mode .chatInput input {
     background: var(--surface-muted);
     color: var(--text);
+}
+
+
+/* ==========================
+   DASHBOARD V2.2 MOBILE & RESPONSIVE OVERHAUL
+   ========================== */
+
+html, body {
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+.sidebarTopRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 50px;
+}
+
+.sidebarTopRow .dashboardLogo {
+    margin-bottom: 0;
+}
+
+.sidebarCloseBtn,
+.dashboardHamburgerBtn,
+.mobileTopHeader,
+.sidebarBackdrop {
+    display: none;
+}
+
+@media (max-width: 1300px) {
+    .bentoGrid {
+        grid-template-columns: 1fr 1fr;
+        grid-template-areas:
+            "score summary"
+            "parameters recommendation"
+            "assistant assistant";
+    }
+}
+
+@media (max-width: 1100px) {
+    .bentoGrid {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+            "score"
+            "summary"
+            "parameters"
+            "recommendation"
+            "assistant";
+    }
+}
+
+@media (max-width: 900px) {
+    .sidebar {
+        display: block;
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 100vh;
+        width: min(280px, 82vw);
+        z-index: 1002;
+        transform: translateX(-105%);
+        transition: transform 0.28s ease;
+        overflow-y: auto;
+        box-shadow: 12px 0 40px rgba(0, 0, 0, 0.16);
+    }
+
+    .sidebar.open {
+        transform: translateX(0);
+    }
+
+    .sidebarCloseBtn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--surface-soft);
+        color: var(--text);
+        cursor: pointer;
+    }
+
+    .sidebarBackdrop.active {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 20, 36, 0.45);
+        backdrop-filter: blur(2px);
+        z-index: 1001;
+    }
+
+    .mobileTopHeader {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 10px;
+    }
+
+    .mobileBrandLogo {
+        font-size: 24px;
+        margin-bottom: 0 !important;
+    }
+
+    .dashboardHamburgerBtn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: var(--surface-strong);
+        color: #ff1493;
+        cursor: pointer;
+        flex-shrink: 0;
+    }
+
+    .dashboardContent {
+        margin-left: 0 !important;
+        width: 100% !important;
+        padding: 16px !important;
+    }
+
+    .topBar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+    }
+
+    .topBar h1 {
+        font-size: 28px;
+    }
+
+    .topBar p {
+        font-size: 15px;
+    }
+
+    .topBarActions {
+        width: 100%;
+    }
+
+    .topBarActions .primaryBtn {
+        flex: 1 1 140px;
+        width: auto;
+        padding: 12px 14px !important;
+        font-size: 14px;
+    }
+}
+
+@media (max-width: 600px) {
+    .dashboardContent {
+        padding: 12px !important;
+    }
+
+    .card {
+        padding: 18px 14px;
+        border-radius: 20px;
+        min-width: 0;
+    }
+
+    .card h3 {
+        font-size: 20px;
+    }
+
+    .circle {
+        width: 108px;
+        height: 108px;
+        font-size: 34px;
+        border-width: 8px;
+    }
+
+    .healthScore h2 {
+        font-size: 22px;
+        text-align: center;
+    }
+
+    .parameter {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .parameter span:last-child {
+        font-size: 12px;
+        padding: 5px 12px;
+    }
+
+    .chatMessages {
+        height: auto;
+        max-height: 320px;
+    }
+
+    .botBubble,
+    .userBubble {
+        max-width: 88%;
+        padding: 12px 14px;
+        font-size: 14px;
+        word-break: break-word;
+    }
+
+    .userAvatar {
+        width: 34px;
+        height: 34px;
+    }
+
+    .chatInput {
+        gap: 8px;
+    }
+
+    .chatInput input {
+        min-width: 0;
+        width: 100%;
+        padding: 12px;
+        font-size: 14px;
+    }
+
+    .chatInput button {
+        padding: 12px 14px;
+        flex-shrink: 0;
+    }
+
+    .settingsRow {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .historyItem {
+        padding: 12px;
+    }
+
+    .historyActions {
+        width: 100%;
+    }
+
+    .historyBtn {
+        flex: 1;
+        text-align: center;
+    }
+
+    .translationBtn,
+    .downloadLanguageBtn {
+        padding: 8px 12px;
+        font-size: 13px;
+    }
+}
+
+@media (max-width: 360px) {
+    .topBar h1 {
+        font-size: 24px;
+    }
+
+    .topBarActions {
+        flex-direction: column;
+    }
+
+    .topBarActions .primaryBtn {
+        width: 100%;
+    }
 }

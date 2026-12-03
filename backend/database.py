@@ -126,7 +126,7 @@ class DBConnection:
 
 
 def init_db(sqlite_path: str) -> None:
-    """Create users and reports tables idempotently on PostgreSQL or local SQLite."""
+    """Create and migrate users, reports, and password_reset_tokens tables idempotently."""
     assert_production_database_configured()
     conn = DBConnection(sqlite_path)
     try:
@@ -137,9 +137,13 @@ def init_db(sqlite_path: str) -> None:
                     full_name TEXT NOT NULL,
                     email TEXT UNIQUE NOT NULL,
                     password_hash TEXT NOT NULL,
+                    token_version INTEGER NOT NULL DEFAULT 0,
                     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
                 )
             """)
+            conn.execute(
+                "ALTER TABLE users ADD COLUMN IF NOT EXISTS token_version INTEGER NOT NULL DEFAULT 0"
+            )
             conn.execute("""
                 CREATE TABLE IF NOT EXISTS reports (
                     id SERIAL PRIMARY KEY,
@@ -153,6 +157,22 @@ def init_db(sqlite_path: str) -> None:
             conn.execute(
                 "CREATE INDEX IF NOT EXISTS idx_reports_user_created ON reports (user_id, created_at DESC)"
             )
+            conn.execute("""
+                CREATE TABLE IF NOT EXISTS password_reset_tokens (
+                    id SERIAL PRIMARY KEY,
+                    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                    token_hash TEXT UNIQUE NOT NULL,
+                    expires_at TIMESTAMP WITH TIME ZONE NOT NULL,
+                    used_at TIMESTAMP WITH TIME ZONE,
+                    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+                )
+            """)
+            conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_prt_user_id ON password_reset_tokens (user_id)"
+            )
+            conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_prt_token_hash ON password_reset_tokens (token_hash)"
+            )
             logger.info("Initialized PostgreSQL database schema.")
         else:
             conn.execute("""
@@ -161,9 +181,15 @@ def init_db(sqlite_path: str) -> None:
                     full_name TEXT NOT NULL,
                     email TEXT UNIQUE NOT NULL,
                     password_hash TEXT NOT NULL,
+                    token_version INTEGER NOT NULL DEFAULT 0,
                     created_at TEXT DEFAULT (datetime('now'))
                 )
             """)
+            user_cols = {row["name"] for row in conn.fetchall("PRAGMA table_info(users)")}
+            if "token_version" not in user_cols:
+                conn.execute(
+                    "ALTER TABLE users ADD COLUMN token_version INTEGER NOT NULL DEFAULT 0"
+                )
             conn.execute("""
                 CREATE TABLE IF NOT EXISTS reports (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -177,6 +203,23 @@ def init_db(sqlite_path: str) -> None:
             """)
             conn.execute(
                 "CREATE INDEX IF NOT EXISTS idx_reports_user_created ON reports (user_id, created_at DESC)"
+            )
+            conn.execute("""
+                CREATE TABLE IF NOT EXISTS password_reset_tokens (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    user_id INTEGER NOT NULL,
+                    token_hash TEXT UNIQUE NOT NULL,
+                    expires_at TEXT NOT NULL,
+                    used_at TEXT,
+                    created_at TEXT DEFAULT (datetime('now')),
+                    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+                )
+            """)
+            conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_prt_user_id ON password_reset_tokens (user_id)"
+            )
+            conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_prt_token_hash ON password_reset_tokens (token_hash)"
             )
             logger.info("Initialized SQLite database schema (local development only).")
         conn.commit()

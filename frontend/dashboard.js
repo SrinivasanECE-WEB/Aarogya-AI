@@ -1078,9 +1078,35 @@ function switchView(view) {
     }
 }
 
+const dashboardSidebar = document.getElementById("dashboardSidebar");
+const sidebarBackdrop = document.getElementById("sidebarBackdrop");
+const dashboardMenuBtn = document.getElementById("dashboardMenuBtn");
+const sidebarCloseBtn = document.getElementById("sidebarCloseBtn");
+
+function setSidebarOpen(open) {
+    if (!dashboardSidebar) return;
+    dashboardSidebar.classList.toggle("open", open);
+    if (sidebarBackdrop) sidebarBackdrop.classList.toggle("active", open);
+    document.body.style.overflow = open ? "hidden" : "";
+}
+
+if (dashboardMenuBtn) {
+    dashboardMenuBtn.addEventListener("click", () => setSidebarOpen(true));
+}
+if (sidebarCloseBtn) {
+    sidebarCloseBtn.addEventListener("click", () => setSidebarOpen(false));
+}
+if (sidebarBackdrop) {
+    sidebarBackdrop.addEventListener("click", () => setSidebarOpen(false));
+}
+document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") setSidebarOpen(false);
+});
+
 document.querySelectorAll(".sidebar li[data-view], .mobileNavBtn[data-view]").forEach((item) => {
     item.addEventListener("click", () => {
         const view = item.getAttribute("data-view");
+        setSidebarOpen(false);
         if (view === "upload") {
             openReportPicker();
             return;

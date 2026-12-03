@@ -6,7 +6,7 @@
     margin:0;
     padding:0;
     box-sizing:border-box;
-    font-family:'Poppins',sans-serif;
+    font-family:'Poppins',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;
 }
 
 body{
@@ -463,4 +463,156 @@ overflow:auto;
 
     margin-bottom:45px;
 
+}
+
+
+/* ================================
+   Responsive & Overflow Fixes
+   ================================ */
+
+html, body {
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+body {
+    overflow-y: auto;
+    padding: 24px 16px;
+}
+
+.welcomeTitle {
+    white-space: normal;
+    font-size: clamp(1.75rem, 3.6vw, 2.85rem);
+    max-width: 100%;
+    word-break: break-word;
+}
+
+.inputBox {
+    min-width: 0;
+}
+
+.inputBox input {
+    min-width: 0;
+    width: 100%;
+}
+
+.loginOptions {
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+@media (max-width: 950px) {
+    .loginContainer {
+        max-width: 600px;
+        width: 100%;
+        min-height: auto;
+        border-radius: 26px;
+    }
+
+    .leftPanel {
+        padding: 36px 28px;
+    }
+
+    .welcomeText {
+        margin-bottom: 24px;
+        font-size: 15px;
+    }
+
+    .features {
+        margin-top: 12px;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px 16px;
+    }
+
+    .features li {
+        font-size: 14px;
+        margin-bottom: 0;
+    }
+
+    .rightPanel {
+        padding: 32px 26px;
+    }
+}
+
+@media (max-width: 600px) {
+    body {
+        padding: 14px 12px;
+        align-items: flex-start;
+    }
+
+    .loginContainer {
+        border-radius: 22px;
+        margin: auto 0;
+    }
+
+    .leftPanel {
+        padding: 26px 20px;
+    }
+
+    .welcomeTitle {
+        font-size: 1.65rem;
+        margin-bottom: 12px;
+    }
+
+    .welcomeText {
+        font-size: 14px;
+        line-height: 1.6;
+        margin-bottom: 16px;
+    }
+
+    .features {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+    .rightPanel {
+        padding: 24px 18px;
+    }
+
+    .loginCard h2 {
+        font-size: 28px;
+    }
+
+    .subtitle {
+        font-size: 14px;
+        margin: 8px 0 22px;
+    }
+
+    .inputGroup {
+        margin-bottom: 16px;
+    }
+
+    .inputBox {
+        padding: 0 12px;
+        border-radius: 14px;
+    }
+
+    .inputBox input {
+        padding: 14px 10px;
+        font-size: 14px;
+    }
+
+    .loginBtn {
+        padding: 14px;
+        font-size: 15px;
+    }
+}
+
+@media (max-width: 360px) {
+    body {
+        padding: 10px 8px;
+    }
+
+    .leftPanel {
+        padding: 20px 16px;
+    }
+
+    .rightPanel {
+        padding: 20px 14px;
+    }
+
+    .loginCard h2 {
+        font-size: 24px;
+    }
 }

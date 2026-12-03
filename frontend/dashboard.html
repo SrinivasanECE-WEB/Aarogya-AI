@@ -21,12 +21,19 @@
 
 <div class="dashboard">
 
+    <div class="sidebarBackdrop" id="sidebarBackdrop"></div>
+
     <!-- ================= Sidebar ================= -->
 
-    <aside class="sidebar">
+    <aside class="sidebar" id="dashboardSidebar">
 
-        <div class="dashboardLogo">
-            Aarogya<span>AI</span>
+        <div class="sidebarTopRow">
+            <div class="dashboardLogo">
+                Aarogya<span>AI</span>
+            </div>
+            <button type="button" class="sidebarCloseBtn" id="sidebarCloseBtn" aria-label="Close Menu">
+                <i data-lucide="x"></i>
+            </button>
         </div>
 
         <ul>
@@ -73,6 +80,16 @@
     <!-- ================= Main Content ================= -->
 
     <main class="dashboardContent">
+
+        <!-- Mobile Header Bar -->
+        <div class="mobileTopHeader">
+            <button type="button" class="dashboardHamburgerBtn" id="dashboardMenuBtn" aria-label="Open Menu">
+                <i data-lucide="menu"></i>
+            </button>
+            <div class="dashboardLogo mobileBrandLogo">
+                Aarogya<span>AI</span>
+            </div>
+        </div>
 
         <!-- Mobile Quick Nav -->
         <nav class="mobileNav" aria-label="Mobile Navigation">
